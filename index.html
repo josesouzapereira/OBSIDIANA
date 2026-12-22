@@ -1,0 +1,3110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Obsidiana, escultura digital</title>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Obsidiana, escultura digital">
+<meta property="og:description" content="Vidro preto com um dia inteiro dentro.">
+<meta property="og:image" content="https://raw.githubusercontent.com/josesouzapereira/obsidiana/main/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Vidro preto com um dia inteiro dentro. Uma escultura digital que amanhece, vira pó, pega fogo, derrete e volta a dormir conforme a página rola.">
+<link rel="stylesheet" href="fonte.css">
+<style>
+/* Preto de vidro, lavanda de dia, violeta de fenda, brasa. Uma família só (Anybody), do mais fechado ao mais aberto. */
+:root {
+  color-scheme: dark;
+  --preto: #000;
+  --lavanda: #d9ccff;
+  --papel: #f4f0ff;
+  --violeta: #7a2cff;
+  --brasa: #ff4a2e;
+  --tinta: #08040f;
+  --texto: var(--lavanda);
+  --margem: max(18px, 2.4vw);
+  --curva: cubic-bezier(0.2, 0.8, 0.1, 1);
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  background: #000;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  color: var(--lavanda);
+  font:
+    430 17px/1.42 Anybody,
+    'Archivo',
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  font-stretch: 100%;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+dt,
+ul {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+a {
+  color: inherit;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--violeta);
+  outline-offset: 4px;
+}
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.pula {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 60;
+  background: var(--lavanda);
+  color: #000;
+  padding: 12px 18px;
+}
+.pula:focus {
+  top: 12px;
+}
+#tela {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  display: block;
+  touch-action: pan-y;
+}
+section,
+footer {
+  position: relative;
+}
+.fixa {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+  pointer-events: none;
+}
+.fixa a,
+.fixa button,
+.fixa input {
+  pointer-events: auto;
+}
+
+/* topo */
+.topo {
+  opacity: 0;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  mix-blend-mode: difference;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: clamp(20px, 2.6vw, 40px);
+  padding: 14px var(--margem);
+  color: #d1c8f0;
+  transition: opacity 0.6s;
+  font-size: 15px;
+  pointer-events: none;
+}
+.topo > * {
+  pointer-events: auto;
+}
+.marca {
+  display: block;
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+}
+.marca svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+.topo nav {
+  display: flex;
+  gap: clamp(20px, 4.2vw, 72px);
+  justify-self: end;
+}
+.topo nav a {
+  text-decoration: none;
+  padding: 12px 0;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 0 1.5px no-repeat;
+  transition: background-size 0.5s var(--curva);
+}
+.topo nav a:hover,
+.topo nav a:focus-visible {
+  background-size: 100% 1.5px;
+}
+.topo .lado {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+}
+.topo button {
+  min-height: 44px;
+  white-space: nowrap;
+}
+.topo nav,
+.topo .lado,
+.marca {
+  transition:
+    opacity 0.4s,
+    visibility 0.4s;
+}
+.topo.foge nav:not(:focus-within),
+.topo.foge .lado:not(:focus-within) {
+  opacity: 0;
+  visibility: hidden;
+}
+#relogio {
+  order: 3;
+  font-variant-numeric: tabular-nums;
+  min-width: 3.1em;
+  text-align: right;
+}
+.topo .lado {
+  order: 2;
+}
+#abre-menu {
+  display: none;
+}
+@media (max-width: 860px) {
+  .topo nav {
+    display: none;
+  }
+  #abre-menu {
+    display: block;
+  }
+  .topo {
+    padding-block: 10px;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .topo #relogio {
+    order: 1;
+    text-align: center;
+  }
+  .topo .lado {
+    justify-self: end;
+  }
+  .topo.foge .marca:not(:focus-visible) {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (max-width: 400px) {
+  .topo {
+    grid-template-columns: auto 1fr auto;
+    font-size: 14px;
+    gap: 12px;
+  }
+  .topo .lado {
+    gap: 14px;
+  }
+}
+
+/* menu: as palavras também esticam */
+#menu {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--lavanda);
+  color: var(--tinta);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+  transition:
+    clip-path 0.7s var(--curva),
+    visibility 0s 0.7s;
+}
+#menu.aberto {
+  visibility: visible;
+  clip-path: inset(0);
+  transition: clip-path 0.7s var(--curva);
+}
+#menu header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px var(--margem);
+  font-size: 15px;
+}
+#menu header button {
+  min-height: 44px;
+  min-width: 44px;
+}
+#menu ul,
+#menu li {
+  min-height: 0;
+}
+#menu ul {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 6px;
+  padding: 4px 10px max(10px, env(safe-area-inset-bottom));
+}
+#menu a {
+  display: block;
+  height: 100%;
+}
+#menu svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  overflow: visible;
+  transition: fill 0.25s;
+}
+#menu a:hover svg,
+#menu a:focus-visible svg {
+  fill: var(--violeta);
+}
+
+/* 00h: início */
+#inicio {
+  height: 560vh;
+}
+.abre {
+  opacity: 0;
+  visibility: hidden;
+  position: absolute;
+  inset: auto var(--margem) max(22px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+}
+.abre p {
+  max-width: 23em;
+  text-wrap: pretty;
+}
+@media (min-width: 861px) {
+  .abre {
+    bottom: 11.5vh;
+  }
+}
+.seta {
+  white-space: nowrap;
+  padding: 12px 0;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 8px) / 100% 1.5px no-repeat;
+  transition: background-size 0.5s var(--curva);
+}
+.seta:hover {
+  background-size: 0 1.5px;
+}
+.frase {
+  position: fixed;
+  left: var(--margem);
+  right: var(--margem);
+  bottom: max(26px, env(safe-area-inset-bottom));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  font-size: clamp(26px, 3.5vw, 56px);
+  line-height: 1.02;
+  font-weight: 600;
+}
+#revela {
+  max-width: 12em;
+  text-wrap: balance;
+}
+.veu {
+  position: fixed;
+  inset: auto 0 0;
+  height: 42vh;
+  background: linear-gradient(transparent, rgba(9, 6, 18, 0.72) 48%, #090612 82%);
+  opacity: 0;
+  pointer-events: none;
+}
+#bomdia {
+  mix-blend-mode: difference;
+  color: #d1c8f0;
+  right: auto;
+  bottom: auto;
+  font-size: clamp(20px, 2.3vw, 38px);
+}
+@media (max-width: 600px) {
+  .abre {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .abre p {
+    font-size: 16px;
+  }
+}
+
+/* 07h: a pedra */
+#pedra {
+  padding: 34vh var(--margem) 60vh;
+  color: #d1c8f0;
+}
+.bloco {
+  width: min(100%, 1180px);
+  mix-blend-mode: difference;
+  font-size: clamp(38px, 8.1vw, 104px);
+  line-height: 0.98;
+  font-weight: 640;
+}
+.bloco + .bloco {
+  margin-top: 52vh;
+}
+.bloco:nth-child(even) {
+  margin-left: auto;
+}
+.bloco span {
+  display: block;
+  white-space: nowrap;
+}
+@media (min-width: 861px) {
+  .bloco {
+    width: min(68%, 1120px);
+    font-size: clamp(38px, 5.1vw, 86px);
+  }
+}
+
+/* 09h a 20h: a matéria */
+#materia {
+  height: 760vh;
+}
+.estado {
+  position: absolute;
+  inset: 0;
+}
+.estado > div {
+  position: absolute;
+  left: var(--margem);
+  bottom: var(--margem);
+  width: min(24em, 100%);
+  padding: 18px 20px 21px;
+  background: var(--f);
+  color: var(--c);
+}
+.estado:nth-child(even) > div {
+  left: auto;
+  right: var(--margem);
+}
+.estado:nth-child(1) {
+  --f: #d9ccff;
+  --c: #08040f;
+}
+.estado:nth-child(2) {
+  --f: #f4f0ff;
+  --c: #08040f;
+}
+.estado:nth-child(3) {
+  --f: #140407;
+  --c: #ffd8c6;
+}
+.estado:nth-child(4) {
+  --f: #060312;
+  --c: #d9ccff;
+}
+.estado h3 {
+  font-size: clamp(20px, 1.8vw, 27px);
+  line-height: 1.1;
+  font-weight: 620;
+  margin-bottom: 6px;
+}
+.estado p {
+  text-wrap: pretty;
+}
+@media (max-width: 860px) {
+  .estado > div,
+  .estado:nth-child(even) > div {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    padding: 15px var(--margem) max(20px, env(safe-area-inset-bottom));
+  }
+  .estado p {
+    font-size: 16px;
+  }
+}
+
+/* 21h: a letra */
+#letra {
+  background: #000;
+  color: #fff;
+  padding: 0 0 9vh;
+}
+#letra .cima {
+  padding: 16vh var(--margem) 5vh;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#letra h2,
+#raio h2 {
+  font-size: clamp(34px, 6.2vw, 96px);
+  line-height: 0.96;
+  font-weight: 620;
+  max-width: 11.5em;
+  text-wrap: balance;
+}
+#letra .cima p {
+  max-width: 33em;
+  color: #b9b0cf;
+}
+#prancha {
+  display: block;
+  width: 100%;
+  height: min(68vh, 60vw);
+  touch-action: pan-y;
+  cursor: ew-resize;
+  background: #000;
+}
+#prancha path {
+  fill: #fff;
+}
+@media (max-width: 860px) {
+  #prancha {
+    height: min(72vh, 138vw);
+  }
+}
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  align-items: end;
+  padding: 26px var(--margem) 0;
+}
+.controles label {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 260px;
+  max-width: 440px;
+  color: #b9b0cf;
+  font-size: 15px;
+}
+.controles input {
+  background: none;
+  border: 0;
+  border-bottom: 1.5px solid #6d6485;
+  border-radius: 0;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 560;
+  padding: 8px 0;
+  width: 100%;
+  text-transform: uppercase;
+}
+.controles input:focus {
+  outline: 0;
+  border-color: var(--lavanda);
+}
+.botao {
+  min-height: 48px;
+  padding: 0 20px;
+  background: #fff;
+  color: #000;
+  font-weight: 560;
+  transition:
+    background 0.25s,
+    font-stretch 0.45s var(--curva);
+}
+.botao:hover {
+  background: var(--lavanda);
+  font-stretch: 125%;
+}
+.botao.vazio {
+  background: none;
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px #6d6485;
+}
+.botao.vazio:hover {
+  box-shadow: inset 0 0 0 1.5px #fff;
+}
+#aviso {
+  flex-basis: 100%;
+  min-height: 1.4em;
+  color: var(--lavanda);
+  font-size: 15px;
+}
+
+/* 22h: raio-x */
+#raio {
+  height: 340vh;
+}
+#raio .texto {
+  position: absolute;
+  inset: auto auto max(26px, env(safe-area-inset-bottom)) var(--margem);
+  max-width: 36em;
+}
+@media (max-width: 860px) {
+  #raio .texto {
+    inset: auto 0 0;
+    padding: 16px var(--margem) max(20px, env(safe-area-inset-bottom));
+    background: #090612;
+    max-width: none;
+  }
+  #raio h2 {
+    font-size: 30px;
+  }
+}
+#raio h2 {
+  margin-bottom: 0.5em;
+}
+.camadas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 8px;
+  margin-top: 16px;
+}
+.camadas button {
+  min-height: 46px;
+  padding: 0 17px;
+  box-shadow: inset 0 0 0 1.5px rgba(217, 204, 255, 0.42);
+  transition:
+    font-stretch 0.45s var(--curva),
+    background 0.2s,
+    color 0.2s;
+}
+.camadas button:hover {
+  box-shadow: inset 0 0 0 1.5px var(--lavanda);
+}
+.camadas button[aria-pressed='true'] {
+  background: var(--lavanda);
+  color: #000;
+  font-stretch: 132%;
+  font-weight: 600;
+}
+#legenda {
+  max-width: 34em;
+  min-height: 4.3em;
+}
+#giro {
+  position: absolute;
+  inset: 70px 0 0;
+  pointer-events: auto;
+  touch-action: pan-y;
+  cursor: grab;
+}
+#giro:active {
+  cursor: grabbing;
+}
+.fatos {
+  position: relative;
+  background: #000;
+  padding: 14vh var(--margem) 12vh;
+}
+.fatos dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(34px, 5vw, 80px) clamp(18px, 3vw, 56px);
+}
+.fatos dt {
+  color: #b9b0cf;
+  font-size: 16px;
+  max-width: 17em;
+}
+.fatos dd {
+  font-size: clamp(42px, 5.7vw, 100px);
+  line-height: 0.92;
+  font-weight: 640;
+  margin-bottom: 10px;
+  font-variant-numeric: tabular-nums;
+  transform-origin: 0 100%;
+}
+.fatos div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+@media (max-width: 860px) {
+  .fatos dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 23h: visita */
+#visita {
+  padding: 26vh var(--margem) 22vh;
+}
+#visita dl {
+  display: grid;
+  gap: clamp(34px, 6vh, 64px);
+  max-width: 1180px;
+}
+#visita dt {
+  color: #b9b0cf;
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+#visita dd {
+  font-size: clamp(34px, 6vw, 88px);
+  line-height: 0.98;
+  font-weight: 620;
+  text-wrap: balance;
+  max-width: 13em;
+}
+#visita dd a {
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.1em;
+}
+
+/* 24h: rodapé */
+#rodape {
+  height: 170vh;
+}
+#rodape .fixa::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 44vh;
+  background: linear-gradient(transparent, rgba(9, 6, 18, 0.74) 48%, #090612 82%);
+}
+@media (min-width: 861px) {
+  #rodape .fixa::before {
+    height: 26vh;
+  }
+}
+#rodape .fim {
+  position: absolute;
+  inset: auto var(--margem) max(22px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 40px;
+  flex-wrap: wrap;
+}
+#rodape small {
+  font-size: 14px;
+  max-width: 44em;
+  color: #b9b0cf;
+  line-height: 1.4;
+}
+
+#semgl {
+  display: none;
+  position: fixed;
+  inset: 70px 14px 34vh;
+}
+#semgl svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--lavanda);
+}
+.sem-gl #semgl {
+  display: block;
+  position: absolute;
+}
+.sem-gl #tela,
+.sem-gl #raio,
+.sem-gl .veu {
+  display: none;
+}
+.sem-gl #inicio {
+  height: 100vh;
+  height: 100svh;
+}
+.sem-gl #pedra {
+  padding-block: 12vh;
+}
+.sem-gl .bloco {
+  mix-blend-mode: normal;
+  color: var(--lavanda);
+}
+.sem-gl .bloco + .bloco {
+  margin-top: 12vh;
+}
+.sem-gl #materia,
+.sem-gl #materia .fixa {
+  height: auto;
+  position: static;
+}
+.sem-gl .estado,
+.sem-gl .estado > div {
+  position: static;
+  width: auto;
+}
+.sem-gl #rodape {
+  height: 100vh;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+<noscript><style>.topo,.abre{opacity:1!important;visibility:visible!important}</style></noscript>
+</head>
+<body>
+<a class="pula" href="#pedra">Pular a abertura</a>
+<canvas id="tela" aria-hidden="true"></canvas>
+<div id="semgl" aria-hidden="true"></div>
+
+<header class="topo">
+  <a class="marca" href="#inicio" aria-label="Obsidiana, voltar ao início"></a>
+  <nav aria-label="Seções">
+    <a href="#pedra">A pedra</a><a href="#materia">A matéria</a><a href="#letra">A letra</a><a href="#raio">Raio-X</a><a href="#visita">Visita</a>
+  </nav>
+  <time id="relogio">00:00</time>
+  <div class="lado">
+    <button id="som" type="button" aria-pressed="false">Ligar som</button>
+    <button id="abre-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+</header>
+
+<div id="menu" role="dialog" aria-modal="true" aria-label="Menu">
+  <header><span>Obsidiana</span><button id="fecha-menu" type="button">Fechar</button></header>
+  <ul></ul>
+</div>
+
+<main>
+<section id="inicio" aria-label="Meia-noite">
+  <div class="veu" aria-hidden="true"></div>
+  <div class="fixa">
+    <h1 class="oculto">Obsidiana</h1>
+    <div class="abre" id="chamada">
+      <p>Vidro preto com um dia inteiro dentro. Toque e ela abre os olhos. Role e o tempo passa: amanhece, vira pó, pega fogo, derrete e volta a dormir.</p>
+      <a class="seta" href="#pedra" data-filme="11">Amanhecer</a>
+    </div>
+  </div>
+  <p class="frase" id="revela">No meio de OBSIDIANA tem um DIA.</p>
+  <p class="frase" id="bomdia">Bom dia.</p>
+</section>
+
+<section id="pedra" aria-label="A pedra">
+  <h2 class="oculto">A pedra</h2>
+  <p class="bloco">Obsidiana é lava que esfriou rápido demais para virar cristal. O calor não teve tempo de sair.</p>
+  <p class="bloco">Ficou vidro por fora. Por isso corta, por isso reflete, e por isso há milhares de anos tem gente lascando essa pedra para fazer faca e espelho.</p>
+  <p class="bloco">Esta aqui não corta ninguém. Ela guarda o que costuma escapar: as horas.</p>
+</section>
+
+<section id="materia" aria-label="A matéria">
+  <h2 class="oculto">A matéria: um corpo, quatro horas do dia</h2>
+  <div class="fixa">
+    <div class="estado"><div><h3>9h, névoa</h3><p>De manhã a pedra ainda é poeira que combinou de ficar junta. São <span id="n-pontos">26 mil</span> pontos, e nenhum deles sabe que é um rosto.</p></div></div>
+    <div class="estado"><div><h3>12h, linha</h3><p>Ao meio-dia a luz cai reta e o corpo vira gravura. Só existem linhas deitadas: grossas na sombra, finas na luz.</p></div></div>
+    <div class="estado"><div><h3>17h, brasa</h3><p>No fim da tarde os <span class="n-cacos">46</span> cacos se soltam. O que segura um no outro é o calor do meio.</p></div></div>
+    <div class="estado"><div><h3>20h, óleo</h3><p>De noite ela derrete. A superfície vira espelho e escorre, repetindo a luz de quem passa perto.</p></div></div>
+  </div>
+</section>
+
+<section id="letra">
+  <div class="cima">
+    <h2>A letra faz o que a pedra faz: fecha e abre.</h2>
+    <p>Fechada, sobra só uma fresta. Aberta, ela ocupa a tela inteira. Arraste o dedo ou o mouse para abrir espaço, e escreva a palavra que quiser.</p>
+  </div>
+  <svg id="prancha" role="img" aria-label="Palavra em letras que esticam"></svg>
+  <form class="controles" autocomplete="off">
+    <label for="palavra">Sua palavra, até 12 letras<input id="palavra" name="palavra" maxlength="12" value="OBSIDIANA" spellcheck="false" autocapitalize="characters" enterkeyhint="done"></label>
+    <button class="botao" type="button" id="copia">Copiar SVG</button>
+    <button class="botao vazio" type="button" id="baixa" hidden>Baixar PNG</button>
+    <p id="aviso" role="status"></p>
+  </form>
+</section>
+
+<section id="raio">
+  <div class="fixa">
+    <div id="giro" aria-hidden="true"></div>
+    <div class="texto">
+      <h2>Raio-X</h2>
+      <p id="legenda"></p>
+      <div class="camadas" role="group" aria-label="Camadas da escultura"></div>
+    </div>
+  </div>
+</section>
+
+<div class="fatos" id="fatos"><dl>
+  <div><dt>cacos, cada um com giro e caminho próprios</dt><dd class="n-cacos">46</dd></div>
+  <div><dt>triângulos formam o busto</dt><dd id="n-tri">85.163</dd></div>
+  <div><dt>imagens ou vídeos nesta página: tudo é desenhado na hora</dt><dd>0</dd></div>
+  <div><dt>quadros por segundo no seu aparelho, agora</dt><dd id="n-fps">60</dd></div>
+</dl></div>
+
+<section id="visita">
+  <h2 class="oculto">Visita</h2>
+  <dl>
+    <div><dt>Onde fica?</dt><dd>Aqui mesmo, na sua tela.</dd></div>
+    <div><dt>Que horas abre?</dt><dd>Quando você chega. Fecha quando você sai.</dd></div>
+    <div><dt>Quanto custa?</dt><dd>Nada.</dd></div>
+    <div><dt>Pode tocar?</dt><dd>Pode. A pedra abre os olhos.</dd></div>
+    <div><dt>Dá para levar alguma coisa?</dt><dd><a href="#letra">A sua palavra esticada.</a></dd></div>
+  </dl>
+</section>
+</main>
+
+<footer id="rodape">
+  <div class="fixa">
+    <div class="fim">
+      <small>Obsidiana é um projeto conceitual de escultura digital. Letra: Anybody, de Tyler Finck, licença aberta OFL. Busto modelado sobre a malha livre do MakeHuman, CC0.</small>
+      <a class="seta" href="#inicio" data-filme="5">Meia-noite de novo. Recomeçar</a>
+    </div>
+  </div>
+</footer>
+<script type="module">
+/* =====================================================================
+   1. SHADERS
+   ===================================================================== */
+const BASE = `#version 300 es
+precision highp float;precision highp int;precision highp sampler3D;
+float h11(float n){return fract(sin(n*12.9898+4.1414)*43758.5453);}
+float ss(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
+vec2 ss(vec2 a,vec2 b,vec2 x){vec2 t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
+float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+`;
+/* corpo: a cabeça gira sobre o pescoço, os ombros ficam */
+const CORPO = `
+uniform vec3 uCab,uPos;uniform mat3 uGiro;uniform float uEsc,uCamZ,uT;uniform mat4 uProj;
+mat3 rY(float a){float s=sin(a),c=cos(a);return mat3(c,0,-s,0,1,0,s,0,c);}
+mat3 rX(float a){float s=sin(a),c=cos(a);return mat3(1,0,0,0,c,s,0,-s,c);}
+mat3 rZ(float a){float s=sin(a),c=cos(a);return mat3(c,s,0,-s,c,0,0,0,1);}
+mat3 rE(vec3 u,float a){float s=sin(a),c=cos(a),k=1.-c;return mat3(c+u.x*u.x*k,u.y*u.x*k+u.z*s,u.z*u.x*k-u.y*s,u.x*u.y*k-u.z*s,c+u.y*u.y*k,u.z*u.y*k+u.x*s,u.x*u.z*k+u.y*s,u.y*u.z*k-u.x*s,c+u.z*u.z*k);}
+void dobra(inout vec3 p,inout vec3 n){float w=ss(5.95,7.1,p.y);vec3 v=vec3(0.,6.5,.1);mat3 m=rY(uCab.x*w)*rX(uCab.y*w)*rZ(uCab.z*w);p=m*(p-v)+v;n=m*n;}
+void corpo(inout vec3 p,inout vec3 n){p=uGiro*((p-vec3(0.,7.6,.25))*uEsc)+uPos;n=uGiro*n;}
+vec4 projeta(vec3 p){return uProj*vec4(p-vec3(0.,0.,uCamZ),1.);}
+`;
+/* vértices da pedra: abre a fenda, solta e gira cada caco */
+const VS_PEDRA =
+  BASE +
+  CORPO +
+  `
+layout(location=0) in vec3 aP;layout(location=1) in vec2 aI;layout(location=2) in vec2 aN;layout(location=3) in vec2 aM;layout(location=4) in vec3 aG;layout(location=5) in vec2 aE;layout(location=6) in float aR;
+uniform vec3 uMin,uMax,uForca;uniform vec4 uCaco[48];uniform float uAbre,uFenda,uOlho,uIncha,uSolto,uSobe,uRaros;
+out vec3 vO,vN,vW;out vec3 vL;out vec4 vQ;out vec4 vR;
+vec3 octa(vec2 e){vec3 v=vec3(e,1.-abs(e.x)-abs(e.y));float t=max(-v.z,0.);v.xy+=vec2(v.x>=0.?-t:t,v.y>=0.?-t:t);return normalize(v);}
+void main(){
+  vec3 p=uMin+aP*(uMax-uMin),n=octa(aN),g=aG*.20;float gm=length(g),fundo=step(127.5,aI.x),id=mod(aI.x,128.);
+  vec4 c=uCaco[int(id+.5)];float r1=h11(id+1.),r2=h11(id+7.),r3=h11(id+13.);
+  p.yz+=aE*.16*uOlho;
+  p+=g*(1.-uFenda);
+  p+=n*uIncha*aR*.12;
+  if(gm>.0005&&uFenda>0.){vec3 d=g/gm;float b=min(1.,uFenda*2.5);n=fundo>.5?normalize(d+n*.25):normalize(n+d*1.1*b);}
+  vO=p;vL=c.xyz;
+  float solto=(1.-ss(5.,6.1,c.y))*uSolto,e=ss(r1*.4,r1*.4+.6,uAbre);
+  if(e+solto>0.){
+    vec3 eixo=vec3(0.,mix(5.5,7.75,ss(5.3,7.3,c.y)),.25);
+    vec3 dir=normalize(c.xyz-eixo+vec3(r2-.5,r3-.5,.3)*.4),u=normalize(vec3(r1-.5,r2-.5,r3-.5)+.001);
+    mat3 m=rE(u,e*(1.2+3.2*r2)+e*uT*.16*(r3-.5)+e*uSobe*(r2-.3)*1.6+solto*.10*sin(uT*.5+r1*20.));
+    p=m*(p-c.xyz)*(1.-step(r3,uRaros)*ss(.55,.95,uAbre))+c.xyz;n=m*n;
+    vec3 vai=dir*uForca*(.55+1.1*r1);float sobe=uSobe*(.5+1.5*r3);
+    p+=vai*e+solto*(vec3(0.,-.10-.22*r3+.05*sin(uT*.7+r2*30.),0.)+dir*.05);
+    p.y+=e*(sobe+.06*sin(uT*.6+r1*40.));
+    // depois de soltos, os cacos que saem por cima voltam por baixo
+    float m2=2.08/uEsc+1.,cy=c.y-7.6+vai.y+sobe;p.y+=step(.999,e)*step(.0001,uSobe)*(mod(cy+m2,2.*m2)-m2-cy);
+  }
+  dobra(p,n);corpo(p,n);
+  vN=n;vW=p;vQ=vec4(aI.y/255.*.16,aM,fundo);vR=vec4(r1,r2,r3,id);gl_Position=projeta(p);
+}`;
+/* o que a pedra reflete: um estúdio inventado, com janela, tiras de luz, chão violeta e faíscas */
+const AMBIENTE = `
+uniform vec3 uL1,uCorL;uniform float uClaro,uLuz,uAmb;uniform vec3 uQuente;uniform sampler2D uRuido;
+float painel(vec3 R,vec3 c,vec2 t,float s){float d=dot(R,c);if(d<=.02)return 0.;vec3 x=normalize(cross(vec3(0,1,0),c));vec2 q=abs(vec2(dot(R,x),dot(R,cross(c,x)))/d),a=ss(t+s,t-s,q);return a.x*a.y;}
+vec3 ambiente(vec3 R,float s,float lc){
+  float y=R.y*.5+.5;vec4 nz=textureLod(uRuido,vec2(atan(R.x,R.z)*.32+.3,R.y*.5),0.);
+  vec3 noite=mix(vec3(.006,.003,.018),vec3(.040,.028,.105),ss(.2,1.,y))*(.2+1.9*nz.x*nz.x);
+  noite+=uCorL*uLuz*(.20*ss(-.1,-1.,R.y)+.42*ss(.15,-.95,R.z)*(.25+nz.y));
+  noite+=vec3(.20,.17,.34)*ss(.45,1.,dot(R,normalize(vec3(.12,-.62,.78))))*.55;
+  vec3 dia=mix(vec3(.006,.004,.016),vec3(1.0,.93,1.25),ss(.62,.98,y+.10*(nz.x-.5)))+vec3(.62,.56,.80)*.42*ss(.30,.0,abs(R.y+.05));
+  vec3 c=mix(noite,dia,uClaro);
+  vec3 k=normalize(uL1),kx=normalize(cross(vec3(0,1,0),k)),ky=cross(k,kx);float d=max(dot(R,k),.05);vec2 q=vec2(dot(R,kx),dot(R,ky))/d;
+  float grade=ss(.0,.010+s,abs(q.x+.10)-.014)*mix(1.,ss(0.,.010+s,abs(q.y-.30)-.012),.9),grad=ss(-.95,.75,q.y+.30*q.x);grade=mix(grade,1.,ss(.025,.11,length(fwidth(q))));
+  c+=mix(vec3(.62,.60,1.05),vec3(.95,.96,1.08),grad)*painel(R,k,vec2(.50,.86),.05+s)*mix(1.,.42,uClaro)*grade*mix(.35,11.,grad*grad)*(.75+.5*nz.y);
+  c+=vec3(.80,.78,1.10)*painel(R,normalize(vec3(-.93,.10,.36)),vec2(.055,.95),.05+s)*5.5;
+  c+=mix(vec3(.60,.55,1.05),uCorL,.65)*painel(R,normalize(vec3(.97,.16,.20)),vec2(.10,1.25),.07+s)*5.5*(.4+.6*uLuz);
+  c+=mix(vec3(.5,.5,1.),uCorL,.35)*painel(R,normalize(vec3(.55,.55,.62)),vec2(.020,.42),.02+s)*4.;
+  if(lc>.01){vec2 g=R.xz/(abs(R.y)+.34)*2.,f=fract(g)-.5;c+=vec3(.80,.78,1.12)*exp(-dot(f,f)*22.)*3.6*lc*(1.-.72*uClaro)*ss(-.3,.35,R.y)*(.3+nz.x)*ss(1.1,.35,length(fwidth(R)));}
+  c+=vec3(4.2,1.45,.35)*(pow(max(dot(R,normalize(vec3(.52,-.32,.79))),0.),1800.)+.7*pow(max(dot(R,normalize(vec3(-.30,-.55,.78))),0.),1200.)+.5*pow(max(dot(R,normalize(vec3(.70,.10,.70))),0.),2600.))*(1.-uClaro);
+  return c*uAmb;
+}
+vec3 revela(vec3 c){c=max(c,0.);float m=max(c.r,max(c.g,c.b))+1e-5;c*=(1.-exp(-m))/m;c=mix(c,uQuente,ss(1.8,9.,m)*.85);return pow(c,vec3(1./2.2));}
+`;
+/* vidro preto (e as camadas do raio-X) */
+const FS_PEDRA =
+  BASE +
+  AMBIENTE +
+  `
+in vec3 vO,vN,vW;in vec3 vL;in vec4 vQ;in vec4 vR;out vec4 o;
+uniform float uT,uCamZ,uF0,uFenda,uPulso;uniform vec3 uOnda;uniform sampler3D uLasca;uniform vec2 uTela;uniform int uModo;
+void main(){
+  vec3 N=normalize(vN),V=normalize(vec3(0.,0.,uCamZ)-vW);bool dentro=!gl_FrontFacing;if(dentro)N=-N;
+  float F=vQ.x,ao=vQ.y,mk=vQ.z,fu=vQ.w;
+  N=normalize(N+(vR.xyz-.5)*.11*min(1.,uFenda*2.)*(1.-fu));
+  if(mk>.01&&fu<.5){vec4 l=texture(uLasca,vO*.62);vec3 d=l.xyz*2.-1.;N=normalize(N+mk*(d*.72+(texture(uLasca,vO*1.55+.37).xyz*2.-1.)*.20+d*sin(l.w*46.)*.10*(1.-l.w)));}
+  float od=distance(vO,vL+vR.xyz*.5-.25);N=normalize(N+normalize(vO-vL+1e-4)*sin(od*52.+vR.x*6.)*.012*(1.-mk));
+  float NV=max(dot(N,V),0.),fr=uF0+(1.-uF0)*pow(max(1.-NV,0.),5.);vec3 R=reflect(-V,N),c;
+  float nz=texture(uRuido,vO.xy*.35+vec2(uT*.010,-uT*.016)).x*.6+texture(uRuido,vO.zy*.5-uT*.013).y*.4;
+  float dz=(distance(gl_FragCoord.xy/uTela.y,uOnda.xy)-uOnda.z)*9.,onda=exp(-dz*dz)*uPulso;
+  float L=uLuz*(.16+1.35*ss(.36,.74,nz))*min(1.,uFenda*1.6)+onda*2.*min(1.,uFenda*4.);
+  L*=mix(.30,1.,ss(5.1,6.7,vO.y));float vaza=exp(-F/.0055)*1.35+exp(-F/.024)*.24+exp(-F/.085)*.045;
+  vec3 quente=mix(uCorL,uQuente,.55);
+  if(uModo==4||uModo==5){
+    vec3 t=uModo==5?(mix(vec3(.05,.015,.22),vec3(.80,.70,1.),ss(-.7,.9,N.y))+vec3(1.,.22,.12)*pow(max(N.x,0.),1.6)*.85+vec3(.10,.02,.75)*pow(max(-N.x,0.),1.6)*.8):mix(vec3(.16,.05,.50),mix(vec3(.62,.42,1.),vec3(1.,.30,.20),step(.80,vR.z)),vR.x)*1.15;
+    c=t*(.18+.95*max(dot(N,normalize(vec3(-.4,.7,.7))),0.)*ao);if(fu>.5||dentro)c*=.35;o=vec4(revela(c*1.5),0.);return;}
+  c=ambiente(R,.015+.05*mk,mk)*fr*mix(.25,1.,ao)*(.3+.7*ao);
+  if(uModo==6)c*=0.;
+  c+=(uCorL*vaza*1.25+quente*exp(-F/.0035)*.9)*L*(1.-fu);
+  float br=clamp(vaza*L*.30,0.,1.);
+  if(fu>.002){float b=pow(fu,1.35);c=mix(c*(1.-b),(uCorL*2.2+quente*4.5*b)*L,b)+uCorL*.5*L*fu;br=max(br,b*min(L,1.5)*.62);}
+  if(dentro){float q=.35+.65*max(dot(normalize(vN),V),0.);c=(uCorL*.55+quente*.10)*L*q*mix(1.,.40,uClaro)+ambiente(R,.2,0.)*fr*.35;br=max(br,.12*L*(1.-uClaro));}
+  o=vec4(revela(c)+(h21(gl_FragCoord.xy)-.5)/255.,br*(1.-.75*uClaro));
+}`;
+/* gravura: só linhas horizontais, a espessura é a luz */
+const FS_LINHA =
+  BASE +
+  `
+in vec3 vO,vN,vW;in vec3 vL;in vec4 vQ;in vec4 vR;out vec4 o;uniform float uT,uCamZ,uLinhas;uniform sampler3D uLasca;uniform vec3 uPapel,uTinta,uL1;
+void main(){
+  vec3 N=normalize(vN),V=normalize(vec3(0.,0.,uCamZ)-vW);if(vQ.w>.3)discard;if(!gl_FrontFacing)N=-N;float ao=vQ.y,mk=vQ.z;
+  if(mk>.01)N=normalize(N+mk*(texture(uLasca,vO*.62).xyz*2.-1.)*.8);
+  vec3 L=normalize(uL1);float l=max(dot(N,L),0.)*.86+max(dot(N,normalize(vec3(.95,-.1,.3))),0.)*.20+pow(max(dot(reflect(-L,N),V),0.),26.)*.7+.03;
+  l=pow(clamp(l*(.25+.75*ao),0.,1.),.72);
+  float s=vO.y*uLinhas,fw=max(fwidth(s)*1.2,1e-4),d=abs(fract(s)-.5)*2.,w=mix(1.02,.10,l);
+  float t=1.-ss(w-fw,w+fw,d);t=mix(t,w,ss(.55,1.3,fw));
+  t=max(t,ss(.20,.10,dot(N,V))*.9);
+  o=vec4(mix(uPapel,uTinta,clamp(t,0.,1.)),0.);
+}`;
+/* óleo: espelho que escorre, com película de cor */
+const FS_OLEO =
+  BASE +
+  AMBIENTE +
+  `
+in vec3 vO,vN,vW;in vec3 vL;in vec4 vQ;in vec4 vR;out vec4 o;uniform float uT,uCamZ;uniform vec2 uDedo;
+void main(){
+  vec3 N=normalize(vN),V=normalize(vec3(0.,0.,uCamZ)-vW);if(vQ.w>.3)discard;if(!gl_FrontFacing)N=-N;
+  vec2 a=vO.xy*vec2(.34,.17)+vO.zz*.11,t=vec2(0.,uT*.030);
+  vec2 n1=texture(uRuido,a+t).xy-.5,n2=texture(uRuido,a*2.3+t*1.7+n1*.22).xy-.5;
+  N=normalize(N+vec3(n1*.62+n2*.34,(n1.x-n2.y)*.24));
+  float NV=max(dot(N,V),0.),fr=.42+.58*pow(max(1.-NV,0.),4.);
+  vec3 R=reflect(-V,N),e=ambiente(R,.05,0.);
+  float f=NV*1.15+n2.x*.9+vO.y*.22+uT*.02;
+  float s1=.5+.5*sin(f*6.28),s2=.5+.5*sin(f*9.7+1.3),s3=.5+.5*sin(f*4.1+n1.y*5.);vec3 pel=mix(mix(vec3(.07,.02,.42),vec3(.46,.13,1.),s1),mix(vec3(1.,.30,.62),vec3(.74,.84,1.),s2),s3*s3);
+  float faixa=pow(max(dot(N,normalize(vec3(uDedo*1.4,.9))),0.),7.);
+  vec3 c=e*fr*mix(vec3(1.),pel*1.5,.66)*(.35+.65*vQ.y)+pel*(.035+.42*pow(max(1.-NV,0.),2.4)+.16*faixa)*vQ.y;
+  o=vec4(revela(c)+(h21(gl_FragCoord.xy)-.5)/255.,clamp(dot(c,vec3(.10))-.05,0.,.35));
+}`;
+/* o corpo de luz que mora dentro */
+const FS_NUCLEO =
+  BASE +
+  AMBIENTE +
+  `
+in vec3 vO,vN,vW;in vec3 vL;in vec4 vQ;in vec4 vR;out vec4 o;uniform float uT,uCamZ,uSome;
+void main(){vec3 N=normalize(vN),V=normalize(vec3(0.,0.,uCamZ)-vW);
+  float nz=texture(uRuido,vO.xy*.55+vec2(uT*.02,-uT*.05)).x*.6+texture(uRuido,vO.zy*.9-uT*.03).y*.5,pe=ss(5.05,6.7,vO.y+.5*(nz-.5));
+  float so=texture(uRuido,vO.xy*vec2(1.3,1.1)+vO.z*.7).y*.75+nz*.3;if(pe<.02||so<uSome*1.05)discard;
+  vec3 c=mix(uCorL*1.3,mix(uCorL,uQuente,.62)*4.6,ss(.45,1.05,abs(dot(N,V))*.6+nz*.75))*uLuz*pe;
+  c+=mix(uCorL,uQuente,.6)*3.*ss(.10,.0,so-uSome*1.05)*step(.001,uSome);
+  o=vec4(revela(c),clamp(.85*uLuz*pe,0.,1.)*(1.-.8*uClaro));}`;
+const VS_OLHO =
+  BASE +
+  CORPO +
+  `layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;out vec3 vN,vW;void main(){vec3 p=aP,n=aN;dobra(p,n);corpo(p,n);vN=n;vW=p;gl_Position=projeta(p);}`;
+const FS_OLHO =
+  BASE +
+  `in vec3 vN,vW;out vec4 o;uniform float uOlho,uCamZ;uniform vec3 uCorL;void main(){float f=max(dot(normalize(vN),normalize(vec3(0.,0.,uCamZ)-vW)),0.);
+  vec3 c=mix(uCorL,vec3(1.),ss(.45,.97,f));o=vec4(pow(c*(.25+.75*uOlho),vec3(1./2.2)),min(1.,.25+uOlho));}`;
+/* névoa: pontos espalhados que se juntam */
+const VS_PONTO =
+  BASE +
+  CORPO +
+  `layout(location=0) in vec4 aP;layout(location=1) in vec3 aN;uniform float uJunta,uPonto;out vec2 vK;
+void main(){float i=float(gl_VertexID),r=h11(i*.37),q=h11(i*.71+3.);vec3 p=aP.xyz,n=aN;
+  float j=ss(r*.45,r*.45+.55,uJunta),s=1.-j;
+  vec3 f=vec3(sin(p.y*3.1+uT*.55+r*5.),cos(p.x*2.7-uT*.45+q*5.)+.6*s,sin(p.z*3.3+uT*.5+r*9.));
+  p+=f*(.010+s*s*1.5)+n*(s*(.3+r*2.6)+.02*q);
+  dobra(p,n);corpo(p,n);gl_Position=projeta(p);
+  // o tom do rosto é feito de tamanho: ponto grande na sombra, miúdo na luz
+  float luz=clamp((max(dot(n,normalize(vec3(-.72,.52,.46))),0.)*1.05+.05)*(.15+1.05*aP.w*aP.w),0.,1.),tom=pow(1.-luz,1.7);
+  float fr=ss(-.02,.22,n.z);
+  float g=uPonto*(.7+.6*q)*mix(.34+1.30*tom,1.,s)*mix(1.,fr,j)*(1.+s*.9)*uEsc;gl_PointSize=g;if(g<.5)gl_Position=vec4(9.,9.,9.,1.);vK=vec2(luz,q);}`;
+const FS_PONTO =
+  BASE +
+  `in vec2 vK;out vec4 o;uniform vec3 uTinta,uCorL;void main(){vec2 d=gl_PointCoord-.5;if(dot(d,d)>.25)discard;o=vec4(mix(uTinta,vec3(.42,.16,.95),clamp(vK.x*1.5+vK.y*.30-.20,0.,1.)),0.);}`;
+const FS_MALHA =
+  BASE +
+  `in vec3 vO,vN,vW;in vec3 vL;in vec4 vQ;in vec4 vR;out vec4 o;uniform float uCamZ;void main(){float f=max(dot(normalize(vN),normalize(vec3(0.,0.,uCamZ)-vW)),0.);if(vQ.w>.4)discard;o=vec4(mix(vec3(.30,.12,.80),vec3(.86,.80,1.),pow(max(1.-f,0.),1.4)*.8+.1),.10);}`;
+/* a luz que inunda: do violeta para o dia */
+const INUNDA = `uniform float uDiaR;uniform sampler2D uRuido;uniform vec2 uTela,uCentro;
+vec2 inunda(vec2 p){float n=texture(uRuido,p*.9).x-.5,m=texture(uRuido,p*3.1).y-.5,d=length(p*vec2(1.,.82))+(n*.34+m*.08)*min(1.,uDiaR*2.);return vec2(ss(uDiaR+.015,uDiaR-.05,d),uDiaR>.001&&uDiaR<9.?exp(-abs(d-uDiaR)*13.):0.);}
+`;
+const VS_TELA = BASE + `out vec2 v;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);v=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
+const FS_FUNDO =
+  BASE +
+  INUNDA +
+  `in vec2 v;out vec4 o;uniform float uT,uLuz,uHalo,uNevoa;uniform vec3 uCorL,uNoite,uDia;
+void main(){vec2 p=(gl_FragCoord.xy-uCentro)/uTela.y;
+  float a=texture(uRuido,p*.55+vec2(uT*.0021,0.)).x,b=texture(uRuido,p*1.7-vec2(0.,uT*.0032)+a*.12).y,e=texture(uRuido,p*5.3+b*.2).x,m=ss(.44,.82,a*.5+b*.32+e*.24),r=length(p*vec2(1.,.82));
+  vec3 c=uNoite+(mix(vec3(.0016,.0018,.0070),uCorL*.012,.35)*1.5+uCorL*.010*ss(1.1,.2,r))*m*m*uNevoa;
+  c+=uCorL*(.050*exp(-r*r*9.5)+.0070*exp(-r*r*2.4))*uHalo*uLuz*(.6+.8*a);
+  c=pow(1.-exp(-c),vec3(1./2.2))+(h21(gl_FragCoord.xy)-.5)*1.6/255.;
+  vec2 k=inunda(p);vec3 d=uDia+(a-.5)*.030-.030*ss(.3,1.2,length(p));
+  o=vec4(mix(c,d,k.x)+mix(uCorL,vec3(1.),.45)*k.y*(1.-k.x)*.9,k.y*.55*(1.-.6*k.x));}`;
+/* letras: contorno em três larguras, interpolado na placa de vídeo e preenchido por estêncil */
+const VS_LETRA =
+  BASE +
+  `layout(location=0) in vec2 aA;layout(location=1) in vec2 aB;layout(location=2) in vec2 aC;uniform vec3 uMix;uniform vec4 uCx,uCel;uniform vec2 uTela;
+void main(){vec2 u=(aA*uMix.x+aB*uMix.y+aC*uMix.z-uCx.xy)/(uCx.zw-uCx.xy);vec2 s=vec2(uCel.x+u.x*uCel.z,uCel.y+(1.-u.y)*uCel.w)/uTela;gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0.,1.);}`;
+const FS_NADA = BASE + `out vec4 o;void main(){o=vec4(1.);}`;
+const VS_CAIXA =
+  BASE +
+  `uniform vec4 uCel;uniform vec2 uTela;out vec2 v;void main(){vec2 q=vec2(float(gl_VertexID&1),float(gl_VertexID>>1));v=q;vec2 s=(uCel.xy+q*uCel.zw)/uTela;gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0.,1.);}`;
+const FS_LETRA =
+  BASE +
+  INUNDA +
+  `in vec2 v;out vec4 o;uniform float uT,uLuz,uSombra;uniform vec3 uCor,uCorL,uTintaL;uniform int uTipo;
+void main(){vec2 p=(gl_FragCoord.xy-uCentro)/uTela.y;float r=length(p*vec2(1.,.80))*mix(1.55,1.,step(1.,uTela.x/uTela.y));
+  mat2 gi=mat2(.80,.60,-.60,.80);float a=texture(uRuido,p*.63+.2).x,b=texture(uRuido,gi*p*1.9).y,e=texture(uRuido,gi*gi*p*7.3+b*.3).x;vec3 c=uCor;float g=0.;
+  if(uTipo==0){c*=.90+.16*a;c*=1.-.09*ss(.45,.95,b*.55+e*.60)*ss(.3,.7,a);c*=.975+.05*h21(floor(gl_FragCoord.xy*.75));c*=mix(1.,ss(.02,.66,r)*.92+.08,uSombra);c+=uCorL*vec3(.9,.9,.75)*exp(-r*r*11.)*uLuz*.55*uSombra;}
+  if(uTipo==1){c*=.985+.03*a;}
+  if(uTipo==2){float s=v.y*uTela.y*0.+gl_FragCoord.y/uTela.y*74.,w=.34+.60*ss(-.42,.42,p.x+(a-.5)*.5),d=abs(fract(s)-.5)*2.,fw=fwidth(s)*1.2;if(d>w+fw)discard;c=mix(uTintaL,c,0.);}
+  if(uTipo==3){float q=ss(.62,-.42,p.y+(a-.5)*.5+(b-.5)*.12);c=mix(vec3(.30,.015,.05),mix(vec3(1.,.17,.10),vec3(1.,.62,.36),ss(.62,1.,q)),q)*mix(1.,ss(.05,.6,r)*.9+.1,uSombra);g=.16*q;}
+  if(uTipo==4){vec2 f=vec2(p.x*.5,p.y*.32+uT*.012);float n=texture(uRuido,f).x,m=texture(uRuido,f*2.1+n*.45).y,l=n*.8+m*.7+p.x*.2;float s1=.5+.5*sin(l*8.),s2=.5+.5*sin(l*12.3+1.3),s3=.5+.5*sin(l*5.2);c=mix(mix(vec3(.16,.06,.50),vec3(.52,.25,1.),s1),mix(vec3(.98,.46,.74),vec3(.80,.86,1.),s2),s3*s3)*mix(1.,ss(.02,.6,r)*.80+.20,uSombra);}
+  vec2 k=inunda(p);c=mix(c,uTintaL,k.x);o=vec4(c+mix(uCorL,vec3(1.),.45)*k.y*(1.-k.x)*.6,max(g,k.y*.5*(1.-k.x)));}`;
+/* brilho e acabamento */
+const FS_BAIXA =
+  BASE +
+  `in vec2 v;out vec4 o;uniform sampler2D uTex;uniform vec2 uPx;uniform float uPrim;vec4 t(vec2 d){vec4 c=texture(uTex,v+d*uPx);return uPrim>.5?vec4(c.rgb*c.rgb*c.a*2.4,1.):c;}
+void main(){o=(t(vec2(0))*4.+t(vec2(-1,-1))+t(vec2(1,-1))+t(vec2(-1,1))+t(vec2(1,1)))/8.+(h21(gl_FragCoord.xy)-.5)/900.;}`;
+const FS_SOBE =
+  BASE +
+  `in vec2 v;out vec4 o;uniform sampler2D uTex,uTex2;uniform vec2 uPx;uniform float uK;vec4 t(float x,float y){return texture(uTex,v+vec2(x,y)*uPx);}
+void main(){o=texture(uTex2,v)+(t(-2.,0.)+t(2.,0.)+t(0.,2.)+t(0.,-2.)+2.*(t(-1.,1.)+t(1.,1.)+t(1.,-1.)+t(-1.,-1.)))/12.*uK;}`;
+const FS_FIM =
+  BASE +
+  `in vec2 v;out vec4 o;uniform sampler2D uTex,uBrilho;uniform float uT,uFlor,uGrao,uAber;
+void main(){vec2 d=v-.5,k=d*dot(d,d)*.012*uAber;
+  vec3 c=vec3(texture(uTex,v+k).r,texture(uTex,v).g,texture(uTex,v-k).b),b=vec3(texture(uBrilho,v+k*2.).r,texture(uBrilho,v).g,texture(uBrilho,v-k*2.).b)*uFlor;
+  c*=c;c=1.-(1.-c)*exp(-b);c=sqrt(c);c+=(h21(gl_FragCoord.xy+fract(uT)*61.7)-.5)*uGrao*(1.-.6*dot(c,vec3(.33)));o=vec4(c,1.);}`;
+
+/* =====================================================================
+   2. UTILIDADES
+   ===================================================================== */
+const $ = s => document.querySelector(s),
+  $$ = s => [...document.querySelectorAll(s)];
+const lim = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x),
+  mist = (a, b, t) => a + (b - a) * t,
+  suave = (a, b, x) => {
+    x = lim((x - a) / (b - a));
+    return x * x * (3 - 2 * x);
+  },
+  linha = (a, b, x) => lim((x - a) / (b - a));
+const mola = (v, alvo, dt, l) => v + (alvo - v) * (1 - Math.exp(-dt * l));
+const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches,
+  dedo = matchMedia('(pointer:coarse)').matches;
+function sorteio(s) {
+  return () => {
+    s |= 0;
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* =====================================================================
+   3. LETRAS QUE ESTICAM
+   Cada letra existe em três larguras (50, 100 e 150). Dada uma caixa qualquer,
+   o motor acha a largura que preenche a caixa inteira, sem deformar o traço.
+   ===================================================================== */
+const Letras = {
+  G: null,
+  base: {Á: 'A', Â: 'A', Ã: 'A', À: 'A', Ç: 'C', É: 'E', Ê: 'E', Í: 'I', Ó: 'O', Ô: 'O', Õ: 'O', Ú: 'U', Ü: 'U'},
+  peso: {I: 0.32, Í: 0.32, J: 0.8, M: 1.2, W: 1.3, L: 0.85, 1: 0.62, '!': 0.34, '.': 0.3, ',': 0.3, ':': 0.3, '-': 0.6},
+  async abre() {
+    const g = await (await fetch('letras.json')).json();
+    this.G = {};
+    for (const ch in g) {
+      const [ops, ...m] = g[ch];
+      this.G[ch] = {ops, m};
+    }
+    for (const ch in this.G) {
+      const a = this.G[ch],
+        b = this.G[this.base[ch]] || a;
+      a.cx = b.m.map(v => this.caixa(v));
+      a.r = a.cx.map(c => (c[2] - c[0]) / (c[3] - c[1]));
+      a.ref = b;
+      a.r2 = a.m.map(v => {
+        const c = this.caixa(v);
+        return (c[2] - c[0]) / (c[3] - c[1]);
+      });
+      if ('-.,:+'.includes(ch)) {
+        a.chao = 1;
+        a.r = a.r2 = a.cx.map(c => (c[2] - c[0]) / 1000);
+      }
+    }
+  },
+  caixa(v) {
+    let a = 1e9,
+      b = 1e9,
+      c = -1e9,
+      d = -1e9;
+    for (let i = 0; i < v.length; i += 2) {
+      if (v[i] < a) a = v[i];
+      if (v[i] > c) c = v[i];
+      if (v[i + 1] < b) b = v[i + 1];
+      if (v[i + 1] > d) d = v[i + 1];
+    }
+    return [a, b, c, d];
+  },
+  tem(ch) {
+    return !!this.G[ch];
+  },
+  pesa(ch) {
+    return this.peso[ch] || 1;
+  },
+  ajusta(ch, w, h, dentro) {
+    const g = this.G[ch],
+      al = w / h,
+      r = dentro ? g.r2 : g.r;
+    let t = al <= r[1] ? (al - r[0]) / (r[1] - r[0]) : 1 + (al - r[1]) / (r[2] - r[1]);
+    t = lim(t, 0, 2.15);
+    const x = t < 1 ? [1 - t, t, 0] : [0, 2 - t, t - 1],
+      [A, B, C] = (dentro ? g : g.ref).m;
+    let a = 1e9,
+      b = 1e9,
+      c = -1e9,
+      d = -1e9;
+    for (let i = 0; i < A.length; i += 2) {
+      const X = A[i] * x[0] + B[i] * x[1] + C[i] * x[2],
+        Y = A[i + 1] * x[0] + B[i + 1] * x[1] + C[i + 1] * x[2];
+      if (X < a) a = X;
+      if (X > c) c = X;
+      if (Y < b) b = Y;
+      if (Y > d) d = Y;
+    }
+    if (g.chao) {
+      b = 0;
+      d = 1000;
+    }
+    return {mix: x, cx: [a, b, c, d]};
+  },
+  traco(ch, w, h, X = 0, Y = 0, dentro = false) {
+    if (w < 0.4 || h < 0.4) return '';
+    const g = this.G[ch],
+      {mix: x, cx} = this.ajusta(ch, w, h, dentro),
+      [A, B, C] = g.m,
+      sx = w / (cx[2] - cx[0]),
+      sy = h / (cx[3] - cx[1]);
+    let d = '',
+      k = 0;
+    for (const o of g.ops) {
+      if (o == 'M' && k) d += 'Z';
+      d += o;
+      for (let n = o == 'Q' ? 2 : 1; n--; k += 2)
+        d +=
+          (X + (A[k] * x[0] + B[k] * x[1] + C[k] * x[2] - cx[0]) * sx).toFixed(1) +
+          ' ' +
+          (Y + h - (A[k + 1] * x[0] + B[k + 1] * x[1] + C[k + 1] * x[2] - cx[1]) * sy).toFixed(1) +
+          (n ? ' ' : '');
+    }
+    return d + 'Z';
+  },
+  /* com dentro=true o acento cabe na caixa; sem isso ele passa por cima dela */
+  /* distribui letras numa fileira: pesos viram larguras, a fileira sempre fica cheia */
+  fileira(chs, pesos, x, y, w, h, vao, out = []) {
+    let s = 0,
+      g = 0;
+    pesos.forEach((p, i) => {
+      s += p;
+      if (i) g += vao * lim(p * 5);
+    });
+    const u = Math.max(0, w - g) / (s || 1);
+    chs.forEach((ch, i) => {
+      if (i) x += vao * lim(pesos[i] * 5);
+      const l = pesos[i] * u;
+      out.push({ch, x, y, w: l, h});
+      x += l;
+    });
+    return out;
+  },
+};
+function svgLetras(el, cels, w, h) {
+  el.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  el.setAttribute('preserveAspectRatio', 'none');
+  while (el.children.length < cels.length) el.append(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+  while (el.children.length > cels.length) el.lastChild.remove();
+  cels.forEach((c, i) => el.children[i].setAttribute('d', Letras.traco(c.ch, c.w, c.h, c.x, c.y, true)));
+}
+function bloco(linhas, pesos, x, y, w, h, vao, alturas) {
+  const alt = alturas || linhas.map(() => 1),
+    s = alt.reduce((a, b) => a + b),
+    vg = alt.reduce((a, b, i) => a + (i ? vao * lim(b * 5) * lim(alt[i - 1] * 5) : 0), 0),
+    u = (h - vg) / s,
+    out = [];
+  linhas.forEach((l, r) => {
+    if (r) y += vao * lim(alt[r] * 5) * lim(alt[r - 1] * 5);
+    Letras.fileira(l, pesos[r], x, y, w, alt[r] * u, vao, out);
+    y += alt[r] * u;
+  });
+  return out;
+}
+
+/* =====================================================================
+   4. WEBGL
+   ===================================================================== */
+const tela = $('#tela'),
+  gl = tela.getContext('webgl2', {alpha: false, antialias: false, powerPreference: 'high-performance'});
+const V = {w: 0, h: 0, H: 0, d: 1, W: 0, A: 0, piso: 1e4}; // vista em px css, densidade, tela em px reais
+let escalaQ = 1; // qualidade adaptativa
+const TIPO = {
+  5126: 'uniform1f',
+  35664: 'uniform2fv',
+  35665: 'uniform3fv',
+  35666: 'uniform4fv',
+  35675: 'uniformMatrix3fv',
+  35676: 'uniformMatrix4fv',
+  5124: 'uniform1i',
+  35678: 'uniform1i',
+  35679: 'uniform1i',
+};
+function programa(v, f) {
+  const p = gl.createProgram(),
+    s = [
+      [gl.VERTEX_SHADER, v],
+      [gl.FRAGMENT_SHADER, f],
+    ].map(([t, c]) => {
+      const o = gl.createShader(t);
+      gl.shaderSource(o, c);
+      gl.compileShader(o);
+      gl.attachShader(p, o);
+      return o;
+    });
+  gl.linkProgram(p);
+  let u = null;
+  return {
+    usa(...ob) {
+      if (!u) {
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(s.map(o => gl.getShaderInfoLog(o)).join('\n') + gl.getProgramInfoLog(p));
+        u = {};
+        for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) {
+          const a = gl.getActiveUniform(p, i);
+          u[a.name.replace('[0]', '')] = [gl.getUniformLocation(p, a.name), TIPO[a.type]];
+        }
+      }
+      gl.useProgram(p);
+      for (const o of ob)
+        for (const k in o) {
+          const a = u[k];
+          if (a) a[1][7] == 'M' ? gl[a[1]](a[0], false, o[k]) : gl[a[1]](a[0], o[k]);
+        }
+    },
+  };
+}
+const P = {};
+let vazio,
+  tRuido,
+  tLasca,
+  msaa,
+  fms,
+  rcor,
+  rprof,
+  cenaT,
+  niv = [],
+  sob = [];
+const liga = (u, t, al) => {
+  gl.activeTexture(gl.TEXTURE0 + u);
+  gl.bindTexture(al || gl.TEXTURE_2D, t);
+};
+const cheia = () => {
+  gl.bindVertexArray(vazio);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+};
+let fino = false; // brilho em meio-float quando o aparelho aceita, para não criar degraus no escuro
+function alvo(w, h, f16) {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  f16 && fino
+    ? gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null)
+    : gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  for (const [a, b] of [
+    [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+    [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+    [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+  ])
+    gl.texParameteri(gl.TEXTURE_2D, a, b);
+  const f = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  return {t, f, w, h};
+}
+const solta = a => {
+  if (a) {
+    gl.deleteTexture(a.t);
+    gl.deleteFramebuffer(a.f);
+  }
+};
+function preparaGL() {
+  vazio = gl.createVertexArray();
+  if (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')) {
+    fino = true;
+    const a = alvo(4, 4, true);
+    fino = gl.checkFramebufferStatus(gl.FRAMEBUFFER) == gl.FRAMEBUFFER_COMPLETE;
+    solta(a);
+  }
+  // ruído 2D que se repete
+  const n = 256,
+    d = new Uint8Array(n * n * 4),
+    r = sorteio(5),
+    oit = [4, 8, 16, 32, 64],
+    g = [0, 1].map(() => oit.map(f => Float32Array.from({length: f * f}, r)));
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const i = (y * n + x) * 4;
+      for (let c = 0; c < 2; c++) {
+        let s = 0,
+          a = 0.5,
+          t = 0;
+        for (let q = 0; q < 5; q++) {
+          const f = oit[q],
+            X = (x / n) * f,
+            Y = (y / n) * f,
+            x0 = X | 0,
+            y0 = Y | 0,
+            G = g[c][q],
+            x1 = (x0 + 1) % f,
+            y1 = (y0 + 1) % f;
+          let fx = X - x0,
+            fy = Y - y0;
+          fx = fx * fx * (3 - 2 * fx);
+          fy = fy * fy * (3 - 2 * fy);
+          s += a * mist(mist(G[y0 * f + x0], G[y0 * f + x1], fx), mist(G[y1 * f + x0], G[y1 * f + x1], fx), fy);
+          t += a;
+          a *= 0.55;
+        }
+        d[i + c] = lim((s / t - 0.5) * 1.7 + 0.5) * 255;
+      }
+      d[i + 3] = 255;
+    }
+  tRuido = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tRuido);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, d);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  P.fundo = programa(VS_TELA, FS_FUNDO);
+  P.forma = programa(VS_LETRA, FS_NADA);
+  P.letra = programa(VS_CAIXA, FS_LETRA);
+  P.baixa = programa(VS_TELA, FS_BAIXA);
+  P.sobe = programa(VS_TELA, FS_SOBE);
+  P.fim = programa(VS_TELA, FS_FIM);
+}
+/* lascas: textura 3D onde cada célula é uma concha, como na pedra lascada */
+function fazLascas() {
+  const n = 56,
+    c = 6,
+    r = sorteio(9),
+    Q = new Float32Array(c ** 3 * 3).map(() => r()),
+    o = new Uint8Array(n ** 3 * 4);
+  let i = 0;
+  for (let z = 0; z < n; z++)
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        const X = (x / n) * c,
+          Y = (y / n) * c,
+          Z = (z / n) * c,
+          a = X | 0,
+          b = Y | 0,
+          d = Z | 0;
+        let m = 9,
+          vx = 0,
+          vy = 0,
+          vz = 0;
+        for (let k = -1; k < 2; k++)
+          for (let j = -1; j < 2; j++)
+            for (let l = -1; l < 2; l++) {
+              const q = (((d + k + c) % c) * c * c + ((b + j + c) % c) * c + ((a + l + c) % c)) * 3,
+                ex = a + l + Q[q] - X,
+                ey = b + j + Q[q + 1] - Y,
+                ez = d + k + Q[q + 2] - Z,
+                e = ex * ex + ey * ey + ez * ez;
+              if (e < m) {
+                m = e;
+                vx = ex;
+                vy = ey;
+                vz = ez;
+              }
+            }
+        o[i++] = (vx * 0.5 + 0.5) * 255;
+        o[i++] = (vy * 0.5 + 0.5) * 255;
+        o[i++] = (vz * 0.5 + 0.5) * 255;
+        o[i++] = lim(Math.sqrt(m)) * 255;
+      }
+  tLasca = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_3D, tLasca);
+  gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, n, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, o);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+}
+function dimensiona() {
+  const w = document.documentElement.clientWidth,
+    h = $('.fixa').clientHeight || innerHeight,
+    H = Math.max(h, tela.clientHeight || innerHeight),
+    teto = dedo ? 2.1e6 : 3.2e6;
+  V.w = w;
+  V.h = h;
+  V.H = H;
+  let d = Math.min(devicePixelRatio || 1, 2);
+  d = Math.min(d, Math.sqrt(teto / (w * H))) * escalaQ;
+  V.d = d;
+  const W = Math.max(2, Math.round(w * d)),
+    A = Math.max(2, Math.round(H * d));
+  if (W == V.W && A == V.A) return;
+  V.W = tela.width = W;
+  V.A = tela.height = A;
+  if (!fms) {
+    fms = gl.createFramebuffer();
+    rcor = gl.createRenderbuffer();
+    rprof = gl.createRenderbuffer();
+    msaa = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fms);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, rcor);
+  gl.renderbufferStorageMultisample(gl.RENDERBUFFER, msaa, gl.RGBA8, W, A);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rcor);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, rprof);
+  gl.renderbufferStorageMultisample(gl.RENDERBUFFER, msaa, gl.DEPTH24_STENCIL8, W, A);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, rprof);
+  solta(cenaT);
+  niv.forEach(solta);
+  sob.forEach(solta);
+  cenaT = alvo(W, A);
+  niv = [];
+  let a = W >> 1,
+    b = A >> 1;
+  for (let i = 0; i < 6; i++) {
+    niv.push(alvo(Math.max(2, a), Math.max(2, b), true));
+    a >>= 1;
+    b >>= 1;
+  }
+  sob = niv.slice(0, 5).map(n => alvo(n.w, n.h, true));
+}
+/* contornos em triângulos (leque + estêncil: funciona em qualquer largura) */
+const fogo = {};
+function malhaLetra(ch) {
+  if (fogo[ch]) return fogo[ch];
+  const g = Letras.G[ch],
+    out = [],
+    SEG = 9;
+  let k = 0,
+    cont = [];
+  const ponto = (a, b, c, d, t) =>
+      g.m.flatMap(m => {
+        const u = 1 - t;
+        return [u * u * m[a] + 2 * u * t * m[b] + t * t * m[c], u * u * m[a + 1] + 2 * u * t * m[b + 1] + t * t * m[c + 1]];
+      }),
+    seco = i => g.m.flatMap(m => [m[i], m[i + 1]]);
+  const fecha = () => {
+    for (let i = 1; i < cont.length - 1; i++) out.push(...cont[0], ...cont[i], ...cont[i + 1]);
+    cont = [];
+  };
+  let ult = 0;
+  for (const o of g.ops) {
+    if (o == 'M') {
+      fecha();
+      cont.push(seco(k));
+      ult = k;
+      k += 2;
+    } else if (o == 'L') {
+      cont.push(seco(k));
+      ult = k;
+      k += 2;
+    } else {
+      for (let s = 1; s <= SEG; s++) cont.push(ponto(ult, k, k + 2, 0, s / SEG));
+      ult = k + 2;
+      k += 4;
+    }
+  }
+  fecha();
+  const va = gl.createVertexArray();
+  gl.bindVertexArray(va);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.STATIC_DRAW);
+  for (let i = 0; i < 3; i++) {
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, 2, gl.FLOAT, false, 24, i * 8);
+  }
+  return (fogo[ch] = {va, n: out.length / 6});
+}
+function pintaLetras(cels, U, o) {
+  cels = cels.filter(c => c.w > 0.6 && c.h > 0.6);
+  if (!cels.length) return;
+  const d = V.d,
+    T = [V.W, V.A];
+  let x0 = 1e9,
+    y0 = 1e9,
+    x1 = -1e9,
+    y1 = -1e9;
+  gl.disable(gl.DEPTH_TEST);
+  gl.enable(gl.STENCIL_TEST);
+  gl.colorMask(false, false, false, false);
+  gl.stencilFunc(gl.ALWAYS, 0, 255);
+  gl.stencilOpSeparate(gl.FRONT, gl.KEEP, gl.KEEP, gl.INCR_WRAP);
+  gl.stencilOpSeparate(gl.BACK, gl.KEEP, gl.KEEP, gl.DECR_WRAP);
+  for (const c of cels) {
+    const a = Letras.ajusta(c.ch, c.w, c.h),
+      m = malhaLetra(c.ch);
+    P.forma.usa({uMix: a.mix, uCx: a.cx, uCel: [c.x * d, c.y * d, c.w * d, c.h * d], uTela: T});
+    gl.bindVertexArray(m.va);
+    gl.drawArrays(gl.TRIANGLES, 0, m.n);
+    x0 = Math.min(x0, c.x);
+    x1 = Math.max(x1, c.x + c.w);
+    y0 = Math.min(y0, c.y - c.h * 0.4);
+    y1 = Math.max(y1, c.y + c.h * 1.3);
+  }
+  gl.colorMask(true, true, true, true);
+  gl.stencilFunc(gl.NOTEQUAL, 0, 255);
+  gl.stencilOp(gl.ZERO, gl.ZERO, gl.ZERO);
+  P.letra.usa(U, {uCel: [(x0 - 3) * d, (y0 - 3) * d, (x1 - x0 + 6) * d, (y1 - y0 + 6) * d]}, o);
+  gl.bindVertexArray(vazio);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.disable(gl.STENCIL_TEST);
+}
+
+/* =====================================================================
+   5. A PEDRA
+   Busto em cacos. O arquivo traz diferenças entre vizinhos em bytes separados,
+   que comprimem bem; aqui elas viram de novo posição, normal, fenda e pálpebra.
+   ===================================================================== */
+const respira = () => new Promise(r => setTimeout(r, 16)); // devolve a vez para a animação entre etapas pesadas
+const Pedra = {pronta: false, TAM: 1957046};
+Pedra.abre = async function (progresso) {
+  const r = await fetch('pedra.json');
+  if (!r.ok) throw Error('pedra ' + r.status);
+  let txt;
+  if (r.body && r.body.getReader) {
+    const le = r.body.getReader(),
+      pe = [];
+    let n = 0;
+    for (;;) {
+      const {done, value} = await le.read();
+      if (done) break;
+      pe.push(value);
+      n += value.length;
+      progresso(Math.min(0.98, n / this.TAM));
+    }
+    txt = await new Blob(pe).text();
+  } else txt = await r.text();
+  await respira();
+  const j = JSON.parse(txt),
+    cru = atob(j.dados),
+    b = new Uint8Array(cru.length);
+  for (let i = 0; i < b.length; i++) b[i] = cru.charCodeAt(i);
+  const nv = j.vertices,
+    ni = j.triangulos * 3,
+    buf = new ArrayBuffer(nv * 20),
+    w = new Uint16Array(buf),
+    y = new Uint8Array(buf);
+  let k = 0;
+  const p16 = o => {
+      let a = 0;
+      for (let i = 0; i < nv; i++) {
+        const q = b[k + i] | (b[k + nv + i] << 8);
+        a = (a + ((q >>> 1) ^ -(q & 1))) & 65535;
+        w[i * 10 + o] = a;
+      }
+      k += nv * 2;
+    },
+    p8 = o => {
+      let a = 0;
+      for (let i = 0; i < nv; i++) {
+        a = (a + b[k + i]) & 255;
+        y[i * 20 + o] = a;
+      }
+      k += nv;
+    };
+  [0, 1, 2, 4, 5].forEach(p16);
+  [6, 7, 12, 13, 14, 15, 16, 17, 18, 19].forEach(p8);
+  await respira();
+  const idx = new Uint16Array(ni);
+  let alto = 0;
+  for (let i = 0; i < ni; i++) {
+    const c = b[k + i] | (b[k + ni + i] << 8);
+    idx[i] = alto - c;
+    if (!c) alto++;
+  }
+  Object.assign(this, {j, nv, ni, buf, idx, u: {uMin: j.min, uMax: j.max, uCaco: new Float32Array(192)}});
+  this.u.uCaco.set(j.cacos.flat());
+  // placa de vídeo
+  this.va = gl.createVertexArray();
+  gl.bindVertexArray(this.va);
+  this.vb = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, this.vb);
+  gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+  this.atributos();
+  P.pedra = programa(VS_PEDRA, FS_PEDRA);
+  P.nucleo = programa(VS_PEDRA, FS_NUCLEO);
+  P.olho = programa(VS_OLHO, FS_OLHO);
+  P.linha = programa(VS_PEDRA, FS_LINHA);
+  P.oleo = programa(VS_PEDRA, FS_OLEO);
+  P.ponto = programa(VS_PONTO, FS_PONTO);
+  P.malha = programa(VS_PEDRA, FS_MALHA);
+  await respira();
+  fazLascas();
+  this.olhos();
+  await respira();
+  this.pontos(V.w < V.h ? 44000 : 64000);
+  await respira();
+  this.pronta = true;
+};
+Pedra.atributos = function () {
+  [
+    [0, 3, gl.UNSIGNED_SHORT, true, 0],
+    [1, 2, gl.UNSIGNED_BYTE, false, 6],
+    [2, 2, gl.SHORT, true, 8],
+    [3, 2, gl.UNSIGNED_BYTE, true, 12],
+    [4, 3, gl.BYTE, true, 14],
+    [5, 2, gl.BYTE, true, 17],
+    [6, 1, gl.UNSIGNED_BYTE, true, 19],
+  ].forEach(([l, n, t, m, o]) => {
+    gl.enableVertexAttribArray(l);
+    gl.vertexAttribPointer(l, n, t, m, 20, o);
+  });
+};
+Pedra.olhos = function () {
+  const v = [];
+  for (const [x, y, z, r] of this.j.olhos) {
+    const R = r * 0.965,
+      p = (a, b) => {
+        const s = Math.sin(b),
+          n = [Math.cos(a) * s, Math.cos(b), Math.sin(a) * s];
+        return [x + n[0] * R, y + n[1] * R, z + n[2] * R, ...n];
+      };
+    for (let i = 0; i < 20; i++)
+      for (let k = 0; k < 12; k++) {
+        const a = (i / 20) * 6.2832,
+          a2 = ((i + 1) / 20) * 6.2832,
+          b = (k / 12) * 3.1416,
+          b2 = ((k + 1) / 12) * 3.1416;
+        v.push(...p(a, b), ...p(a2, b), ...p(a2, b2), ...p(a, b), ...p(a2, b2), ...p(a, b2));
+      }
+  }
+  this.vo = gl.createVertexArray();
+  gl.bindVertexArray(this.vo);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+  this.no = v.length / 6;
+};
+Pedra.pontos = function (n) {
+  const {buf, idx, j, ni} = this,
+    w = new Uint16Array(buf),
+    h = new Int16Array(buf),
+    y = new Uint8Array(buf),
+    [mx, my, mz] = j.min,
+    ex = (j.max[0] - mx) / 65535,
+    ey = (j.max[1] - my) / 65535,
+    ez = (j.max[2] - mz) / 65535;
+  // área acumulada dos triângulos de fora; o rosto recebe mais pontos que o peito
+  const ac = new Float64Array(ni / 3);
+  let s = 0;
+  for (let t = 0; t < ni; t += 3) {
+    const a = idx[t],
+      b = idx[t + 1],
+      c = idx[t + 2];
+    if (y[a * 20 + 6] < 128 && y[b * 20 + 6] < 128 && y[c * 20 + 6] < 128) {
+      const ax = w[a * 10] * ex,
+        ay = w[a * 10 + 1] * ey,
+        az = w[a * 10 + 2] * ez,
+        ux = w[b * 10] * ex - ax,
+        uy = w[b * 10 + 1] * ey - ay,
+        uz = w[b * 10 + 2] * ez - az,
+        vx = w[c * 10] * ex - ax,
+        vy = w[c * 10 + 1] * ey - ay,
+        vz = w[c * 10 + 2] * ez - az;
+      s += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) * (ay + my > 6.62 ? (az + mz > 0.35 ? 4.2 : 2) : 1);
+    }
+    ac[t / 3] = s;
+  }
+  const r = sorteio(3),
+    v = new Float32Array(n * 7),
+    N = [0, 0, 0],
+    nor = (i, p) => {
+      let a = h[i * 10 + 4] / 32767,
+        b = h[i * 10 + 5] / 32767;
+      const z = 1 - Math.abs(a) - Math.abs(b),
+        t = Math.max(-z, 0);
+      a += a >= 0 ? -t : t;
+      b += b >= 0 ? -t : t;
+      const l = p / Math.hypot(a, b, z);
+      N[0] += a * l;
+      N[1] += b * l;
+      N[2] += z * l;
+    };
+  for (let i = 0; i < n; i++) {
+    const x = r() * s;
+    let lo = 0,
+      hi = ac.length - 1;
+    while (lo < hi) {
+      const m = (lo + hi) >> 1;
+      ac[m] < x ? (lo = m + 1) : (hi = m);
+    }
+    let p = r(),
+      q = r();
+    if (p + q > 1) {
+      p = 1 - p;
+      q = 1 - q;
+    }
+    const o = 1 - p - q,
+      a = idx[lo * 3],
+      b = idx[lo * 3 + 1],
+      c = idx[lo * 3 + 2],
+      k = i * 7;
+    v[k] = mx + (w[a * 10] * o + w[b * 10] * p + w[c * 10] * q) * ex;
+    v[k + 1] = my + (w[a * 10 + 1] * o + w[b * 10 + 1] * p + w[c * 10 + 1] * q) * ey;
+    v[k + 2] = mz + (w[a * 10 + 2] * o + w[b * 10 + 2] * p + w[c * 10 + 2] * q) * ez;
+    v[k + 3] = (y[a * 20 + 12] * o + y[b * 20 + 12] * p + y[c * 20 + 12] * q) / 255;
+    N[0] = N[1] = N[2] = 0;
+    nor(a, o);
+    nor(b, p);
+    nor(c, q);
+    v[k + 4] = N[0];
+    v[k + 5] = N[1];
+    v[k + 6] = N[2];
+  }
+  this.vp = gl.createVertexArray();
+  gl.bindVertexArray(this.vp);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16);
+  this.np = n;
+};
+Pedra.arestas = function () {
+  if (this.va2) return;
+  const {idx, ni} = this,
+    k = new Float64Array(ni);
+  for (let t = 0; t < ni; t += 3)
+    for (let q = 0; q < 3; q++) {
+      const a = idx[t + q],
+        b = idx[t + ((q + 1) % 3)];
+      k[t + q] = a < b ? a * 65536 + b : b * 65536 + a;
+    }
+  k.sort();
+  const o = [];
+  for (let i = 0; i < ni; i++)
+    if (!i || k[i] != k[i - 1]) {
+      const a = Math.floor(k[i] / 65536);
+      o.push(a, k[i] - a * 65536);
+    }
+  this.va2 = gl.createVertexArray();
+  gl.bindVertexArray(this.va2);
+  gl.bindBuffer(gl.ARRAY_BUFFER, this.vb);
+  this.atributos();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(o), gl.STATIC_DRAW);
+  this.na = o.length;
+};
+
+/* =====================================================================
+   6. DESENHO DE UMA CENA (uma faixa horizontal da tela)
+   ===================================================================== */
+const CAM = 9,
+  ANG = (26 * Math.PI) / 180,
+  MEIA = Math.tan(ANG / 2) * CAM;
+const VIOLETA = [0.4, 0.095, 1],
+  BRASA = [1, 0.16, 0.13];
+const cruz = (g, p) => {
+  const s = Math.sin(g),
+    c = Math.cos(g),
+    a = Math.sin(p),
+    b = Math.cos(p);
+  return [c, s * a, -s * b, 0, b, a, s, -c * a, c * b];
+};
+/* posição em frações da tela; alt = altura da cabeça em fração da tela */
+function pose(o) {
+  const f = V.H / V.h,
+    y = (o.y ?? 0.5) / f;
+  return {
+    uGiro: cruz(o.giro || 0, o.inc || 0),
+    uPos: [((((o.x ?? 0.5) - 0.5) * V.w) / V.H) * 2 * MEIA, (0.5 - y) * 2 * MEIA, 0],
+    uEsc: ((o.alt / f) * 2 * MEIA) / 2.1,
+    uCab: [o.cab || 0, o.que || 0, o.pen || 0],
+    centro: [(o.x ?? 0.5) * V.W, (1 - y) * V.A],
+  };
+}
+let relogioT = 0;
+const onda = {x: 0, y: 0, r: 9, f: 0},
+  luzDir = [-0.52, 0.8, 0.62];
+function desenha(c) {
+  const a = Math.max(0, Math.floor(c.de * V.d)),
+    b = Math.min(V.A, Math.ceil(c.ate * V.d));
+  if (b <= a) return;
+  gl.enable(gl.SCISSOR_TEST);
+  gl.scissor(0, V.A - b, V.W, b - a);
+  const ps = pose(c.pose),
+    n = 0.5,
+    f = 40,
+    k = 1 / Math.tan(ANG / 2),
+    k0 = c.corpo || {};
+  const U = {
+    uT: relogioT,
+    uTela: [V.W, V.A],
+    uRuido: 0,
+    uLasca: 1,
+    uProj: [(k * V.A) / V.W, 0, 0, 0, 0, k, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0],
+    uCamZ: CAM,
+    uCentro: ps.centro,
+    uCorL: c.cor || VIOLETA,
+    uQuente: c.quente || [1, 0.92, 1.05],
+    uAmb: c.amb ?? 1,
+    uLuz: c.luz ?? 1,
+    uClaro: c.claro || 0,
+    uL1: luzDir,
+    uDiaR: c.diaR || 0,
+    uDia: c.dia || [0.85, 0.8, 1],
+    uNoite: c.noite || [0.0034, 0.0024, 0.008],
+    uNevoa: c.nevoa ?? 1,
+    uHalo: c.halo ?? 1,
+    uTintaL: c.tintaL || [0.03, 0.015, 0.06],
+    uGiro: ps.uGiro,
+    uPos: ps.uPos,
+    uEsc: ps.uEsc,
+    uCab: ps.uCab,
+    uOnda: [onda.x, onda.y, onda.r],
+    uPulso: onda.f,
+  };
+  liga(0, tRuido);
+  if (tLasca) liga(1, tLasca, gl.TEXTURE_3D);
+  gl.disable(gl.DEPTH_TEST);
+  P.fundo.usa(U);
+  cheia();
+  for (const l of c.letras || [])
+    if (!l.frente) pintaLetras(l.cels, U, {uTipo: l.tipo || 0, uCor: l.cor || [0.835, 0.775, 1], uSombra: l.sombra ?? 1});
+  if (Pedra.pronta && (c.corpo || c.pontos)) {
+    gl.enable(gl.DEPTH_TEST);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    const G = Pedra.u;
+    if (c.pontos) {
+      P.ponto.usa(U, {uJunta: c.pontos.junta, uPonto: V.d * (V.w < V.h ? 2.5 : 2.5) * Math.max(1, V.h / 900), uTinta: [0.04, 0.016, 0.1]});
+      gl.bindVertexArray(Pedra.vp);
+      gl.drawArrays(gl.POINTS, 0, Pedra.np);
+    } else {
+      const q = {
+        uAbre: 0,
+        uForca: [2, 1.4, 1.4],
+        uFenda: 1,
+        uOlho: 0,
+        uIncha: 0,
+        uSolto: 1,
+        uSobe: 0,
+        uSome: 0,
+        uRaros: 0,
+        uF0: 0.09,
+        uModo: 0,
+        ...k0,
+      };
+      if (q.uOlho > 0.02 && (q.olhar ?? 1) > 0.02) {
+        P.olho.usa(U, q, {uOlho: q.uOlho * (q.olhar ?? 1)});
+        gl.bindVertexArray(Pedra.vo);
+        gl.drawArrays(gl.TRIANGLES, 0, Pedra.no);
+      }
+      gl.bindVertexArray(Pedra.va);
+      const vai = () => gl.drawElements(gl.TRIANGLES, Pedra.ni, gl.UNSIGNED_SHORT, 0);
+      if (q.uFenda > 0.01 && !k0.tipo && q.uModo != 4 && q.uModo != 5 && k0.nucleo !== false) {
+        P.nucleo.usa(U, G, q, {uIncha: -1, uFenda: 0, uAbre: 0, uSolto: 0, uSobe: 0});
+        vai();
+      }
+      if (k0.tipo == 'linha') {
+        P.linha.usa(U, G, q, {uFenda: 0, uSolto: 0, uLinhas: k0.linhas, uPapel: c.dia, uTinta: c.tintaL, uIncha: -0.1});
+        vai();
+        P.linha.usa({uIncha: 0});
+        vai();
+      } else if (k0.tipo == 'oleo') {
+        P.oleo.usa(U, G, q, {uFenda: 0, uSolto: 0, uDedo: [rato.x, rato.y], uIncha: -0.1});
+        vai();
+        P.oleo.usa({uIncha: 0});
+        vai();
+      } else if (k0.tipo == 'malha') {
+        Pedra.arestas();
+        gl.bindVertexArray(Pedra.va);
+        P.pedra.usa(U, G, q, {uModo: 6, uFenda: 0, uLuz: 0});
+        gl.enable(gl.POLYGON_OFFSET_FILL);
+        gl.polygonOffset(1, 1);
+        vai();
+        gl.disable(gl.POLYGON_OFFSET_FILL);
+        P.malha.usa(U, G, q, {uFenda: 0});
+        gl.bindVertexArray(Pedra.va2);
+        gl.drawElements(gl.LINES, Pedra.na, gl.UNSIGNED_SHORT, 0);
+      } else {
+        P.pedra.usa(U, G, q);
+        vai();
+      }
+    }
+    gl.disable(gl.DEPTH_TEST);
+  }
+  // letras que passam na frente do corpo, só abaixo da linha de corte
+  for (const l of c.letras || [])
+    if (l.frente) {
+      const m = Math.max(a, Math.floor(l.de * V.d));
+      if (m >= b) continue;
+      gl.scissor(0, V.A - b, V.W, b - m);
+      pintaLetras(l.cels, U, {uTipo: l.tipo || 0, uCor: l.cor || [0.835, 0.775, 1], uSombra: l.sombra ?? 0});
+    }
+  gl.disable(gl.SCISSOR_TEST);
+}
+function quadro(cenas, flor) {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fms);
+  gl.viewport(0, 0, V.W, V.A);
+  gl.disable(gl.SCISSOR_TEST);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clearStencil(0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+  cenas.forEach(desenha);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fms);
+  gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, cenaT.f);
+  gl.blitFramebuffer(0, 0, V.W, V.A, 0, 0, V.W, V.A, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fms);
+  gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_STENCIL_ATTACHMENT]);
+  let an = cenaT;
+  niv.forEach((a, i) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, a.f);
+    gl.viewport(0, 0, a.w, a.h);
+    liga(0, an.t);
+    P.baixa.usa({uTex: 0, uPx: [1 / an.w, 1 / an.h], uPrim: i ? 0 : 1});
+    cheia();
+    an = a;
+  });
+  for (let i = 4; i >= 0; i--) {
+    const a = sob[i];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, a.f);
+    gl.viewport(0, 0, a.w, a.h);
+    liga(0, an.t);
+    liga(1, niv[i].t);
+    P.sobe.usa({uTex: 0, uTex2: 1, uPx: [0.5 / an.w, 0.5 / an.h], uK: 0.62});
+    cheia();
+    an = a;
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, V.W, V.A);
+  liga(0, cenaT.t);
+  liga(1, an.t);
+  P.fim.usa({uTex: 0, uBrilho: 1, uT: relogioT, uFlor: flor, uGrao: 0.034, uAber: 0.3});
+  cheia();
+}
+
+/* =====================================================================
+   7. ROTEIRO: a página dura 24 horas, e a rolagem é o relógio
+   ===================================================================== */
+const DIA = [0.851, 0.8, 1],
+  PAPEL = [0.957, 0.941, 1],
+  TINTA = [0.031, 0.016, 0.059],
+  LAVANDA = [0.835, 0.775, 1];
+const M = {};
+let sy = 0,
+  docA = 0;
+function mede() {
+  for (const id of ['inicio', 'pedra', 'materia', 'letra', 'raio', 'fatos', 'visita', 'rodape']) {
+    const e = document.getElementById(id);
+    M[id] = {t: e.offsetTop, a: e.offsetHeight};
+  }
+  docA = document.documentElement.scrollHeight;
+  const c = $('#chamada');
+  V.piso = c.offsetTop || V.h;
+}
+const rato = {x: 0, y: 0, ax: 0, ay: 0, px: -1e4, quente: 0}; // ponteiro suavizado
+const giro = {v: 0, a: 0, pega: false, x: 0}; // arrasto no raio-x
+let toqueT = -99,
+  carga = 0,
+  nasceT = 0,
+  nasceu = false,
+  camada = 0,
+  camadaAnt = 0,
+  camadaT = -9;
+const emPe = () => V.w < V.h;
+
+/* ---- OBSIDIANA, em uma linha (deitado) ou 3 por 3 (em pé) ---- */
+const NOME = [...'OBSIDIANA'],
+  NO_DIA = i => i > 3 && i < 7;
+function celulasNome({ab, k, area, vao, dy = 0}) {
+  const R = emPe(),
+    t = relogioT,
+    p = NOME.map((ch, i) => {
+      const cx = R ? ((i % 3) + 0.5) / 3 : (i + 0.5) / 9,
+        d = (cx - rato.px / V.w) / 0.13;
+      return (
+        Letras.pesa(ch) *
+        ab(i) *
+        (NO_DIA(i) ? 1 : 1 - k) *
+        (1 + 0.075 * Math.sin(t * 0.62 + i * 1.35) * (1 - k * 0.5) + rato.quente * 0.75 * Math.exp(-d * d))
+      );
+    });
+  const L = R
+    ? [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+      ]
+    : [[0, 1, 2, 3, 4, 5, 6, 7, 8]];
+  const c = bloco(
+    L.map(l => l.map(i => NOME[i])),
+    L.map(l => l.map(i => p[i])),
+    area.x,
+    area.y + dy,
+    area.w,
+    area.h,
+    vao,
+    R ? [1 - k, 1, 1] : [1],
+  );
+  return c;
+}
+const misturaArea = (a, b, t) => ({x: mist(a.x, b.x, t), y: mist(a.y, b.y, t), w: mist(a.w, b.w, t), h: mist(a.h, b.h, t)});
+const areaNome = () => {
+  const m = Math.max(18, V.w * 0.024);
+  return emPe()
+    ? {x: 12, y: 62, w: V.w - 24, h: Math.min(V.h * 0.765, V.piso - 20) - 62}
+    : {x: m, y: V.h * 0.215, w: V.w - 2 * m, h: Math.min(V.h * 0.715, V.piso - 20) - V.h * 0.215};
+}; // V.piso: onde começa o texto
+const areaCheia = () => ({x: 0, y: 0, w: V.w, h: V.h});
+const entra = (q, n) => i => (i == 0 ? 1 : suave((i - 1) / n, (i - 1) / n + 1.25 / n, q));
+const abreOlho = () => {
+  const d = relogioT - toqueT;
+  return d < 0 || d > 3.2 ? 0 : suave(0, 0.45, d) * (1 - suave(1.9, 3.1, d));
+};
+
+function cenaAurora() {
+  const R = emPe(),
+    p = lim((sy - M.inicio.t) / (M.inicio.a - V.h)),
+    q = lim((sy - (M.pedra.t - V.h)) / M.pedra.a);
+  const nn = !nasceu ? 0 : lim((relogioT - nasceT) / 2.9),
+    enc = calmo ? (!nasceu ? 0 : 1) : suave(0.0, 0.55, nn),
+    sobe = 1 - Math.pow(1 - lim((nn - 0.18) / 0.62), 3);
+  const k = suave(0.13, 0.45, p),
+    z = suave(0.03, 0.47, p),
+    ab = suave(0.5, 0.95, p),
+    inu = linha(0.555, 0.8, p);
+  const area = misturaArea(misturaArea(areaCheia(), areaNome(), enc), areaCheia(), k),
+    vao = mist(R ? 5 : Math.max(4, V.w * 0.004), 0, k),
+    ent = carga;
+  const dy = -Math.max(0, sy - (M.pedra.t - V.h));
+  const cels = celulasNome({
+    ab: R ? i => (i % 3 == 0 ? 1 : suave(((i % 3) - 1) * 0.42, ((i % 3) - 1) * 0.42 + 0.55, ent)) : entra(ent, 8),
+    k,
+    area,
+    vao,
+    dy,
+  });
+  const pos = {
+    x: 0.5 + (R ? 0 : rato.x * 0.006),
+    y: mist(R ? 0.425 : 0.485, 0.47, z) + (1 - sobe) * 1.02,
+    alt: mist(R ? 0.435 : 0.6, R ? 0.56 : 0.92, z) * mist(1, R ? 0.88 : 0.62, suave(0.5, 0.8, p)),
+    giro: mist(-0.36, -0.06, z) + rato.x * 0.1,
+    inc: 0,
+    cab: -0.04 + rato.x * 0.2 + Math.sin(relogioT * 0.33) * 0.035 * (1 - z),
+    que: mist(-0.12, -0.02, z) - rato.y * 0.12 + Math.sin(relogioT * 0.27) * 0.02,
+    pen: mist(0.08, 0, z),
+  };
+  const bom = cels.find((c, i) => c.ch == 'D');
+  const letras = [{cels, sombra: sobe * (1 - inu), cor: LAVANDA, tintaL: TINTA}];
+  if (R) {
+    const corte = mist(cels[6].y, V.h * 1.02, suave(0.08, 0.25, p));
+    if (corte < V.h) letras.push({cels: cels.slice(6).map(c => ({...c})), frente: true, de: corte, sombra: 0, cor: LAVANDA});
+  }
+  return {
+    pose: pos,
+    letras,
+    luz: mist(0.95, 1.55, z) * (!nasceu ? 0 : suave(0.42, 0.95, nn)) * mist(1, 1.9, suave(0.46, 0.56, p)) * mist(1, 0.45, suave(0.6, 0.8, p)),
+    halo: suave(0.4, 1, nn) * mist(1, 2.4, suave(0.44, 0.56, p)),
+    claro: suave(0.62, 0.82, p),
+    diaR: inu >= 1 ? 99 : Math.pow(inu, 1.5) * (R ? 1.05 : 1.45),
+    dia: DIA,
+    tintaL: TINTA,
+    corpo: {
+      uFenda: (!nasceu ? 0 : suave(0.45, 1, nn)) * mist(1, 1.45, suave(0.36, 0.52, p)),
+      uOlho: Math.max(suave(0.29, 0.43, p), abreOlho() * (1 - suave(0.2, 0.3, p))),
+      olhar: 1 - suave(0.62, 0.7, p),
+      uAbre: ab,
+      uForca: R ? [0.62, 1.5, 1.5] : [2.7, 1.25, 1.5],
+      uSobe: q * 5.2,
+      uF0: 0.09,
+      uSome: suave(0.6, 0.88, p),
+      uRaros: R ? 0.46 : 0.36,
+      nucleo: p < 0.9,
+    },
+    dom: {p, bom, nn},
+  };
+}
+
+/* ---- quatro horas, quatro matérias ---- */
+const HORAS = [
+  {pe: ['NÉ', 'VOA'], de: ['NÉVOA'], tipo: 1, cor: [0.745, 0.665, 0.975], dia: DIA, acento: 1, g: [-0.62, 0.3], alt: [0.5, 0.8]},
+  {pe: ['LI', 'NHA'], de: ['LINHA'], tipo: 2, cor: TINTA, dia: PAPEL, g: [1.25, 0.42], alt: [0.52, 0.84]},
+  {pe: ['BRA', 'SA'], de: ['BRASA'], tipo: 3, noite: [0.01, 0.0012, 0.003], luz: BRASA, g: [-0.85, -0.12], alt: [0.5, 0.78]},
+  {pe: ['Ó', 'LEO'], de: ['ÓLEO'], tipo: 4, noite: [0.0016, 0.001, 0.006], acento: 1, g: [0.62, -0.58], alt: [0.54, 0.88]},
+];
+const passoH = () => (sy - M.materia.t) / (1.5 * V.h);
+const linhaH = (j, m) => 1 - suave(j - 0.38, j + 0.02, m);
+function cenaHora(j) {
+  const H = HORAS[j],
+    R = emPe(),
+    m = passoH(),
+    u = lim((m - (j - 0.45)) / 1.75),
+    ent = suave(j - 0.42, j + 0.34, m),
+    rows = R ? H.pe : H.de,
+    n = rows.map(r => r.length);
+  const topo = R ? (H.acento ? 0.172 : 0.095) : H.acento ? 0.265 : 0.15,
+    fundo = R ? 0.735 : 0.84,
+    mg = R ? 12 : Math.max(18, V.w * 0.024);
+  const pes = rows.map((r, ri) =>
+    [...r].map((ch, i) => {
+      const cx = (i + 0.5) / r.length,
+        d = (cx - rato.px / V.w) / 0.2;
+      return (
+        Letras.pesa(ch) *
+        (i == 0 ? 1 : suave(((i - 1) / r.length) * 0.8, ((i - 1) / r.length) * 0.8 + 0.45, ent)) *
+        (1 + 0.09 * Math.sin(relogioT * 0.6 + i * 1.5 + ri) + rato.quente * 0.8 * Math.exp(-d * d))
+      );
+    }),
+  );
+  const cels = bloco(
+    rows.map(r => [...r]),
+    pes,
+    mg,
+    V.h * topo,
+    V.w - 2 * mg,
+    V.h * (fundo - topo),
+    R ? 6 : Math.max(5, V.w * 0.005),
+  );
+  const c = {
+    pose: {
+      x: 0.5,
+      y: R ? 0.44 : 0.52,
+      alt: H.alt[R ? 0 : 1],
+      giro: mist(H.g[0], H.g[1], u) + rato.x * 0.12,
+      cab: rato.x * 0.18,
+      que: -0.08 - rato.y * 0.1,
+      pen: 0.03,
+    },
+    letras: [{cels, tipo: H.tipo, cor: H.cor, sombra: H.dia ? 0 : 1, tintaL: H.cor}],
+    cor: H.luz || VIOLETA,
+    noite: H.noite,
+    dia: H.dia,
+    diaR: H.dia ? 99 : 0,
+    tintaL: H.cor || TINTA,
+  };
+  if (j == 0) c.pontos = {junta: suave(-0.42, 0.52, m) * (1 - 0.3 * suave(0.62, 1.0, m))};
+  if (j == 1) c.corpo = {tipo: 'linha', linhas: R ? 25 : 32};
+  if (j == 2) {
+    c.luz = 0.85;
+    c.halo = 1.1;
+    c.quente = [1, 0.62, 0.26];
+    c.corpo = {uFenda: 1.45, uAbre: 0.19 + 0.12 * Math.sin(m * 2.2 - 3.6) + 0.02 * Math.sin(relogioT * 0.8), uForca: [1.5, 1.3, 1.6], uF0: 0.1};
+  }
+  if (j == 3) {
+    c.luz = 0.55;
+    c.halo = 0.5;
+    c.corpo = {tipo: 'oleo'};
+  }
+  return c;
+}
+
+/* ---- raio-x ---- */
+const CAMADAS = [
+  {
+    nome: 'Vidro',
+    k: {},
+    luz: 0.95,
+    t: 'Arraste para girar. É tudo vidro preto: o que se vê é quase só reflexo, e o estúdio refletido também não existe.',
+  },
+  {
+    nome: 'Malha',
+    k: {tipo: 'malha'},
+    luz: 0.4,
+    t: 'O esqueleto de triângulos. Perto das fendas eles ficam miúdos, porque é ali que a luz pede detalhe.',
+  },
+  {
+    nome: 'Cacos',
+    k: {uModo: 4, uFenda: 1.2},
+    luz: 0.3,
+    t: 'A quebra foi calculada a partir de quatro pancadas. Perto delas os cacos saem pequenos, longe saem grandes.',
+  },
+  {
+    nome: 'Relevo',
+    k: {uModo: 5, uFenda: 1},
+    luz: 0.3,
+    t: 'Cada cor diz para que lado aquele ponto está virado. É com isso que o reflexo decide onde cair.',
+  },
+  {nome: 'Só a luz', k: {uModo: 6}, luz: 1.15, t: 'Sem o vidro sobra a fenda. A luz sai de um segundo corpo, escondido dentro do primeiro.'},
+];
+function cenaRaio(i) {
+  const R = emPe(),
+    C = CAMADAS[i];
+  return {
+    pose: {x: R ? 0.5 : 0.665, y: R ? 0.375 : 0.5, alt: R ? 0.42 : 0.66, giro: giro.a, cab: rato.x * 0.1, que: -0.06 - rato.y * 0.06, pen: 0.03},
+    luz: C.luz,
+    halo: C.luz,
+    corpo: {uSolto: 1, uOlho: abreOlho(), ...C.k},
+  };
+}
+function cenaVisita() {
+  const R = emPe(),
+    q = lim((sy - M.visita.t + V.h) / (M.visita.a + V.h));
+  return {
+    pose: {
+      x: R ? 0.86 : 0.8,
+      y: R ? 0.5 : 0.52,
+      alt: R ? 0.62 : 0.86,
+      giro: mist(-1.05, -0.35, q) + rato.x * 0.1,
+      cab: rato.x * 0.15,
+      que: -0.05 - rato.y * 0.08,
+      pen: 0.04,
+    },
+    luz: R ? 0.24 : 0.42,
+    halo: 0.5,
+    nevoa: 0.7,
+    amb: R ? 0.16 : 0.45,
+    corpo: {uOlho: abreOlho()},
+  };
+}
+function cenaRodape() {
+  const R = emPe(),
+    q = lim((sy - M.rodape.t + V.h * 0.75) / (M.rodape.a - V.h * 0.3)),
+    a = areaNome();
+  const cels = celulasNome({
+    ab: R ? i => (i % 3 == 0 ? 1 : suave(((i % 3) - 1) * 0.36, ((i % 3) - 1) * 0.36 + 0.6, q)) : entra(suave(0, 1, q), 8),
+    k: 0,
+    area: a,
+    vao: R ? 5 : Math.max(4, V.w * 0.004),
+  });
+  const letras = [{cels, sombra: 1, cor: LAVANDA}];
+  if (R) letras.push({cels: cels.slice(6), frente: true, de: cels[6].y, sombra: 0, cor: LAVANDA});
+  return {
+    pose: {
+      x: 0.5,
+      y: mist(R ? 0.62 : 0.8, R ? 0.425 : 0.485, suave(0, 0.8, q)),
+      alt: R ? 0.435 : 0.6,
+      giro: mist(0.75, 0.34, q) + rato.x * 0.1,
+      cab: rato.x * 0.2 + Math.sin(relogioT * 0.33) * 0.035,
+      que: -0.12 - rato.y * 0.12,
+      pen: -0.06,
+    },
+    letras,
+    luz: 0.95 * suave(0.1, 0.8, q),
+    corpo: {uFenda: suave(0.2, 0.9, q), uOlho: abreOlho()},
+  };
+}
+
+/* ---- que horas são nesta altura da página ---- */
+function hora() {
+  const pt = [
+    [0, 0],
+    [M.inicio.t + (M.inicio.a - V.h) * 0.5, 5.4],
+    [M.inicio.t + (M.inicio.a - V.h) * 0.8, 6.2],
+    [M.pedra.t, 7],
+    [M.materia.t - V.h * 0.4, 8.8],
+    [M.materia.t + V.h * 0.6, 9.5],
+    [M.materia.t + V.h * 1.5, 12],
+    [M.materia.t + V.h * 2.3, 12.6],
+    [M.materia.t + V.h * 3, 17],
+    [M.materia.t + V.h * 3.8, 17.6],
+    [M.materia.t + V.h * 4.5, 20],
+    [M.materia.t + V.h * 5.8, 20.6],
+    [M.letra.t, 21],
+    [M.raio.t, 22],
+    [M.visita.t, 23],
+    [docA - V.h, 24],
+  ];
+  let i = 1;
+  while (i < pt.length - 1 && sy > pt[i][0]) i++;
+  const [a, b] = [pt[i - 1], pt[i]],
+    h = mist(a[1], b[1], lim((sy - a[0]) / Math.max(1, b[0] - a[0]))) % 24,
+    mm = Math.floor(h * 60 + 1e-6);
+  return String(Math.floor(mm / 60) % 24).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0');
+}
+
+/* =====================================================================
+   8. SOM: um zumbido grave que clareia com o dia e um toque de vidro
+   ===================================================================== */
+const Som = {
+  on: false,
+  liga() {
+    if (!this.c) {
+      const c = (this.c = new (window.AudioContext || window.webkitAudioContext)()),
+        m = (this.m = c.createGain());
+      m.gain.value = 0;
+      m.connect(c.destination);
+      const ir = c.createBuffer(2, c.sampleRate * 3.2, c.sampleRate);
+      for (let k = 0; k < 2; k++) {
+        const d = ir.getChannelData(k);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.6);
+      }
+      this.r = c.createConvolver();
+      this.r.buffer = ir;
+      const rg = c.createGain();
+      rg.gain.value = 0.55;
+      this.r.connect(rg).connect(m);
+      this.f = c.createBiquadFilter();
+      this.f.type = 'lowpass';
+      this.f.frequency.value = 180;
+      this.f.Q.value = 1.2;
+      const g = c.createGain();
+      g.gain.value = 0.2;
+      this.f.connect(g);
+      g.connect(m);
+      g.connect(this.r);
+      [
+        [55, 'sawtooth', 0.5],
+        [55.4, 'sawtooth', 0.5],
+        [82.5, 'triangle', 0.7],
+        [110.3, 'sine', 0.6],
+        [164.8, 'sine', 0.28],
+      ].forEach(([h, t, v]) => {
+        const o = c.createOscillator(),
+          q = c.createGain();
+        o.type = t;
+        o.frequency.value = h;
+        q.gain.value = v;
+        o.connect(q).connect(this.f);
+        o.start();
+      });
+      this.ar = c.createGain();
+      this.ar.gain.value = 0.5;
+      this.ar.connect(this.m);
+      this.ar.connect(this.r);
+      [
+        [220, 0.05, 0.07],
+        [329.6, 0.034, 0.05],
+        [493.9, 0.02, 0.09],
+        [659.3, 0.01, 0.13],
+      ].forEach(([h, v, l]) => {
+        const o = c.createOscillator(),
+          g = c.createGain(),
+          lf = c.createOscillator(),
+          lg = c.createGain();
+        o.frequency.value = h;
+        g.gain.value = v;
+        lf.frequency.value = l;
+        lg.gain.value = v * 0.8;
+        lf.connect(lg).connect(g.gain);
+        o.connect(g).connect(this.ar);
+        o.start();
+        lf.start();
+      });
+      document.addEventListener('visibilitychange', () => (document.hidden ? c.suspend() : this.on && c.resume()));
+    }
+    this.c.resume();
+    this.on = true;
+    this.m.gain.setTargetAtTime(0.55, this.c.currentTime, 0.8);
+  },
+  desliga() {
+    this.on = false;
+    if (this.c) this.m.gain.setTargetAtTime(0, this.c.currentTime, 0.25);
+  },
+  clima(claro) {
+    if (this.on) {
+      const t = this.c.currentTime;
+      this.f.frequency.setTargetAtTime(150 + claro * 900, t, 0.6);
+      this.ar.gain.setTargetAtTime(0.5 + claro * 0.6, t, 0.8);
+    }
+  },
+  vidro() {
+    if (!this.on) return;
+    const c = this.c,
+      t = c.currentTime,
+      b = [392, 440, 523.25, 587.33, 659.25][(Math.random() * 5) | 0];
+    [1, 2.76, 5.4, 8.93].forEach((h, i) => {
+      const o = c.createOscillator(),
+        g = c.createGain();
+      o.frequency.value = b * h;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.16 / (i + 1), t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0004, t + 2.6 / (i + 1));
+      o.connect(g);
+      g.connect(this.m);
+      g.connect(this.r);
+      o.start(t);
+      o.stop(t + 2.8);
+    });
+  },
+};
+$('#som').onclick = e => {
+  const b = e.currentTarget;
+  Som.on ? Som.desliga() : Som.liga();
+  b.setAttribute('aria-pressed', Som.on);
+  b.textContent = Som.on ? 'Desligar som' : 'Ligar som';
+};
+
+/* =====================================================================
+   9. PÁGINA: marca, menu, texto justificado, prancha, raio-x
+   ===================================================================== */
+function montaMarca() {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  $('.marca').append(s);
+  svgLetras(
+    s,
+    bloco(
+      [[...'OBS'], [...'IDI'], [...'ANA']],
+      [
+        [1, 1, 1],
+        [0.42, 1.3, 0.42],
+        [1, 1, 1],
+      ],
+      0,
+      0,
+      100,
+      100,
+      7,
+    ),
+    100,
+    100,
+  );
+}
+const MENU = [
+  ['PEDRA', '#pedra', 'A pedra'],
+  ['MATÉRIA', '#materia', 'A matéria'],
+  ['LETRA', '#letra', 'A letra'],
+  ['RAIO-X', '#raio', 'Raio-X'],
+  ['VISITA', '#visita', 'Visita'],
+];
+let menuT = -1;
+function montaMenu() {
+  const ul = $('#menu ul');
+  ul.innerHTML = MENU.map(([, h, r]) => `<li><a href="${h}" aria-label="${r}"><svg></svg></a></li>`).join('');
+  const abre = v => {
+    const m = $('#menu');
+    m.classList.toggle('aberto', v);
+    $('#abre-menu').setAttribute('aria-expanded', v);
+    $('main').inert = $('#rodape').inert = $('.topo').inert = v;
+    if (v) {
+      menuT = 0;
+      setTimeout(() => $('#fecha-menu').focus(), 60);
+    } else $('#abre-menu').focus({preventScroll: true});
+  };
+  $('#abre-menu').onclick = () => abre(true);
+  $('#fecha-menu').onclick = () => abre(false);
+  addEventListener('keydown', e => {
+    if (e.key == 'Escape' && $('#menu').classList.contains('aberto')) abre(false);
+  });
+  $('#menu').addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (a) {
+      e.preventDefault();
+      abre(false);
+      vaiPara(a.getAttribute('href'));
+    }
+  });
+}
+function pintaMenu(ms) {
+  $$('#menu svg').forEach((s, r) => {
+    const w = s.clientWidth || 300,
+      h = s.clientHeight || 80,
+      L = [...MENU[r][0]],
+      q = calmo ? 1 : lim((ms - menuT - 90 * r) / 900);
+    const p = L.map((c, i) => Letras.pesa(c) * (i ? suave(((i - 1) / L.length) * 0.7, ((i - 1) / L.length) * 0.7 + 0.45, q) : 1));
+    svgLetras(s, Letras.fileira(L, p, 0, 0, w, h, 4), w, h);
+  });
+}
+/* passeio: a página rola sozinha, como um filme; qualquer gesto da pessoa interrompe */
+let anda = 0;
+for (const v of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(v, () => anda++, {passive: true});
+function passeia(y, seg) {
+  const id = ++anda,
+    de = scrollY,
+    y1 = lim(y, 0, docA - innerHeight);
+  if (calmo) {
+    scrollTo(0, y1);
+    return;
+  }
+  let t0 = 0;
+  const f = ms => {
+    if (id != anda) return;
+    t0 ||= ms;
+    const q = lim((ms - t0) / 1000 / seg),
+      e = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
+    scrollTo(0, mist(de, y1, e));
+    if (q < 1) requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+}
+function vaiPara(h, filme) {
+  const e = document.querySelector(h);
+  if (!e) return;
+  const y = h == '#inicio' ? 0 : e.offsetTop + (h == '#materia' ? V.h * 0.25 : h == '#pedra' && filme ? -V.h * 1.12 : 0);
+  passeia(y, filme || lim(Math.abs(y - scrollY) / 5200, 0.7, 2.4));
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || a.closest('#menu')) return;
+  e.preventDefault();
+  vaiPara(a.getAttribute('href'), +a.dataset.filme || 0);
+});
+
+/* cada linha do manifesto enche a coluna: a largura da letra faz o papel do espaço */
+function justifica() {
+  const reg = document.createElement('span');
+  reg.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap';
+  $$('.bloco').forEach(el => {
+    const txt = el.dataset.t || (el.dataset.t = el.textContent.trim()),
+      pal = txt.split(/\s+/),
+      col = el.clientWidth;
+    el.append(reg);
+    const mede = (t, w) => {
+        reg.style.fontStretch = w + '%';
+        reg.textContent = t;
+        return reg.offsetWidth;
+      },
+      n = pal.length,
+      L = pal.map(p => mede(p, 100)),
+      esp = mede('a a', 100) - mede('aa', 100);
+    const custo = Array(n + 1).fill(1e9),
+      de = Array(n + 1).fill(0);
+    custo[0] = 0;
+    for (let j = 1; j <= n; j++) {
+      let w = -esp;
+      for (let i = j - 1; i >= 0; i--) {
+        w += L[i] + esp;
+        const r = col / w;
+        if (r < 0.7 && i < j - 1) break;
+        const x = r > 1 ? Math.pow(r - 1, 1.4) : Math.pow((1 - r) * 2.2, 1.6);
+        const c = custo[i] + x + (r > 1.62 ? 6 * (r - 1.6) : 0);
+        if (c < custo[j]) {
+          custo[j] = c;
+          de[j] = i;
+        }
+      }
+    }
+    const li = [];
+    for (let j = n; j > 0; j = de[j]) li.unshift(pal.slice(de[j], j).join(' '));
+    const at = li.map(t => {
+      const a = mede(t, 50),
+        b = mede(t, 100),
+        c = mede(t, 150);
+      return lim(col < b ? 50 + (50 * (col - a)) / (b - a) : 100 + (50 * (col - b)) / (c - b), 50, 150);
+    });
+    el.replaceChildren(
+      ...li.map((t, i) => {
+        const s = document.createElement('span');
+        s.textContent = t + (i < li.length - 1 ? ' ' : '');
+        s.style.fontStretch = at[i].toFixed(1) + '%';
+        return s;
+      }),
+    );
+  });
+}
+
+/* prancha: a palavra do visitante */
+const Prancha = {
+  txt: 'OBSIDIANA',
+  p: [],
+  a: [],
+  x: 0.3,
+  y: 0.5,
+  vivo: 0,
+  cels: [],
+  linhas() {
+    const n = this.txt.length,
+      r = emPe() ? (n <= 2 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4) : n <= 9 ? 1 : 2,
+      b = Math.floor(n / r),
+      e = n % r,
+      o = [];
+    let i = 0;
+    for (let k = 0; k < r; k++) {
+      const q = b + (k < e ? 1 : 0);
+      o.push([...this.txt.slice(i, i + q)]);
+      i += q;
+    }
+    return o;
+  },
+  passo(dt) {
+    const s = $('#prancha'),
+      w = s.clientWidth,
+      h = s.clientHeight;
+    if (!w) return;
+    const L = this.linhas(),
+      t = relogioT;
+    this.vivo = mola(this.vivo, this.toca ? 1 : 0, dt, 3);
+    const fx = mist(0.5 + 0.46 * Math.sin(t * 0.55), this.x, this.vivo),
+      fy = mist(0.5 + 0.42 * Math.sin(t * 0.37 + 1), this.y, this.vivo);
+    const ps = L.map(l =>
+        l.map((c, i) => Letras.pesa(c) * (0.4 + 2.7 * Math.exp(-Math.pow(((i + 0.5) / l.length - fx) / (l.length > 5 ? 0.13 : 0.22), 2)))),
+      ),
+      al = L.map((l, r) => 0.62 + 1.25 * Math.exp(-Math.pow(((r + 0.5) / L.length - fy) / 0.32, 2)));
+    let k = 0;
+    const P2 = ps.map(l =>
+      l.map(v => {
+        const i = k++;
+        return (this.p[i] = this.p[i] == null ? v : mola(this.p[i], v, dt, 7));
+      }),
+    );
+    this.p.length = k;
+    const A2 = al.map((v, i) => (this.a[i] = this.a[i] == null ? v : mola(this.a[i], v, dt, 6)));
+    this.a.length = al.length;
+    this.w = w;
+    this.h = h;
+    this.cels = bloco(L, P2, 0, 0, w, h, dedo ? 4 : 6, A2);
+    svgLetras(s, this.cels, w, h);
+  },
+  svg() {
+    const e = 1000 / this.w,
+      W = 1000,
+      H = Math.round(this.h * e);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><path fill="#000" d="${this.cels.map(c => Letras.traco(c.ch, c.w * e, c.h * e, c.x * e, c.y * e, true)).join('')}"/></svg>`;
+  },
+};
+{
+  const s = $('#prancha'),
+    m = e => {
+      const r = s.getBoundingClientRect();
+      Prancha.x = lim((e.clientX - r.left) / r.width);
+      Prancha.y = lim((e.clientY - r.top) / r.height);
+      Prancha.toca = true;
+    };
+  s.addEventListener('pointermove', m);
+  s.addEventListener('pointerdown', m);
+  for (const v of ['pointerleave', 'pointerup', 'pointercancel'])
+    s.addEventListener(v, e => {
+      if (v == 'pointerleave' || e.pointerType != 'mouse') Prancha.toca = false;
+    });
+  const i = $('#palavra'),
+    aviso = t => {
+      const a = $('#aviso');
+      a.textContent = t;
+      clearTimeout(aviso.t);
+      aviso.t = setTimeout(() => (a.textContent = ''), 4200);
+    };
+  i.addEventListener('input', () => {
+    const v = [...i.value.toLocaleUpperCase('pt-BR')]
+      .filter(c => Letras.G && Letras.tem(c))
+      .join('')
+      .slice(0, 12);
+    Prancha.txt = v || 'OBSIDIANA';
+  });
+  $('.controles').addEventListener('submit', e => {
+    e.preventDefault();
+    i.blur();
+  });
+  $('#copia').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(Prancha.svg());
+      aviso('SVG copiado. Cole no Figma ou no Illustrator.');
+    } catch {
+      aviso('Este navegador não liberou a cópia. Tente em outro.');
+    }
+  };
+  (async () => {
+    // dentro do Claude o arquivo passa pela ferramenta de download dele; num site comum, basta um link
+    const comum = {
+      save({filename, data}) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(data);
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 9000);
+      },
+    };
+    const d = window.claude?.use ? await window.claude.use('downloads') : comum;
+    if (!d) return;
+    const b = $('#baixa');
+    b.hidden = false;
+    b.onclick = async () => {
+      const e = 2400 / Prancha.w,
+        c = document.createElement('canvas');
+      c.width = 2400;
+      c.height = Math.round(Prancha.h * e);
+      const x = c.getContext('2d');
+      x.fillStyle = '#000';
+      x.fillRect(0, 0, c.width, c.height);
+      x.fillStyle = '#d9ccff';
+      Prancha.cels.forEach(q => x.fill(new Path2D(Letras.traco(q.ch, q.w * e, q.h * e, q.x * e, q.y * e, true))));
+      c.toBlob(async bl => {
+        try {
+          await d.save({filename: Prancha.txt.toLowerCase() + '-obsidiana.png', data: bl});
+          aviso('PNG salvo.');
+        } catch {
+          aviso('O PNG não foi salvo.');
+        }
+      }, 'image/png');
+    };
+  })().catch(() => {});
+}
+
+/* raio-x */
+function montaRaio() {
+  const g = $('.camadas');
+  g.innerHTML = CAMADAS.map((c, i) => `<button type="button" aria-pressed="${!i}">${c.nome}</button>`).join('');
+  $('#legenda').textContent = CAMADAS[0].t;
+  [...g.children].forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        if (i == camada) return;
+        camadaAnt = camada;
+        camada = i;
+        camadaT = relogioT;
+        [...g.children].forEach((x, k) => x.setAttribute('aria-pressed', k == i));
+        $('#legenda').textContent = CAMADAS[i].t;
+        Som.vidro();
+      }),
+  );
+  const a = $('#giro');
+  a.addEventListener('pointerdown', e => {
+    giro.pega = true;
+    giro.x = e.clientX;
+    giro.v = 0;
+    try {
+      a.setPointerCapture(e.pointerId);
+    } catch {}
+  });
+  a.addEventListener('pointermove', e => {
+    if (!giro.pega) return;
+    const d = e.clientX - giro.x;
+    giro.x = e.clientX;
+    giro.a += d * 0.0095;
+    giro.v = d * 0.0095 * 60;
+  });
+  for (const v of ['pointerup', 'pointercancel']) a.addEventListener(v, () => (giro.pega = false));
+}
+
+/* ponteiro e toque */
+addEventListener(
+  'pointermove',
+  e => {
+    if (e.pointerType == 'mouse' && V.w) {
+      rato.ax = (e.clientX / V.w) * 2 - 1;
+      rato.ay = lim((e.clientY / V.h) * 2 - 1, -1, 1);
+      rato.mx = e.clientX;
+      rato.vivo = true;
+    }
+  },
+  {passive: true},
+);
+document.addEventListener('pointerleave', () => {
+  rato.vivo = false;
+  rato.ax = rato.ay = 0;
+});
+let desce = null;
+addEventListener(
+  'pointerdown',
+  e => {
+    desce = e.target.closest('a,button,input,label,#prancha,#menu') ? null : {x: e.clientX, y: e.clientY, t: e.timeStamp};
+  },
+  {passive: true},
+);
+addEventListener(
+  'pointerup',
+  e => {
+    if (!desce || Math.hypot(e.clientX - desce.x, e.clientY - desce.y) > 12 || e.timeStamp - desce.t > 500) return;
+    onda.x = (e.clientX * V.d) / V.A;
+    onda.y = 1 - (e.clientY * V.d) / V.A;
+    toqueT = relogioT;
+    Som.vidro();
+  },
+  {passive: true},
+);
+
+/* =====================================================================
+   10. LAÇO
+   ===================================================================== */
+const claroHex = v => `rgb(${v.map(x => Math.round(x * 255)).join()})`,
+  elTopo = $('.topo'),
+  elHora = $('#relogio'),
+  estados = $$('.estado'),
+  mostra = (el, v) => {
+    el.style.opacity = v;
+    el.style.visibility = v < 0.01 ? 'hidden' : 'visible';
+  };
+const Ritmo = {s: 0, n: 0, antes: 0, fim: false};
+let ult = 0,
+  fps = 60,
+  contaQ = 0,
+  rolAnt = 0,
+  topoAnt = 0,
+  horaAnt = '',
+  cargaReal = 0,
+  ini = 0;
+function passo(ms) {
+  requestAnimationFrame(passo);
+  if (document.hidden || !Letras.G) {
+    ult = ms;
+    return;
+  }
+  const dt = ult ? (ms - ult) / 1000 : 0,
+    dl = Math.min(dt, 0.1);
+  ult = ms;
+  relogioT += calmo ? 0 : dl;
+  if (!ini) ini = ms;
+  // entrada: o nome se escreve com o carregamento
+  carga = calmo ? 1 : mola(carga, Math.min(cargaReal, (ms - ini) / 1500), dt, 9);
+  if (cargaReal >= 1 && carga > 0.985 && !nasceu) {
+    nasceu = true;
+    nasceT = relogioT;
+  }
+  if (nasceu) carga = 1;
+  if (calmo) nasceT = relogioT - 9;
+  const ny = scrollY;
+  sy = mola(sy, ny, dt, dedo ? 18 : 10);
+  if (Math.abs(sy - ny) < 0.4) sy = ny;
+  const toque = relogioT - toqueT;
+  onda.r = toque * 0.85;
+  onda.f = toque < 3 ? Math.exp(-toque * 1.3) * 1.6 : 0;
+  rato.x = mola(rato.x, rato.ax, dt, 4);
+  rato.y = mola(rato.y, rato.ay, dt, 4);
+  rato.quente = mola(rato.quente, rato.vivo ? 1 : 0, dt, 3);
+  if (rato.mx != null) rato.px = rato.px < -9e3 ? rato.mx : mola(rato.px, rato.mx, dt, 8);
+  if (!giro.pega) {
+    giro.v = mola(giro.v, calmo ? 0 : 0.16, dt, 1.6);
+    giro.a += giro.v * dl;
+  }
+  luzDir[0] = -0.52 + rato.x * 0.35 + Math.sin(relogioT * 0.21) * 0.05;
+  luzDir[1] = 0.8 - rato.y * 0.25;
+  // cenas visíveis: cada uma ocupa uma faixa horizontal, o limite sobe com a rolagem
+  const H = V.H,
+    cenas = [],
+    poe = (f, de, ate) => {
+      de = Math.max(0, de);
+      ate = Math.min(H, ate);
+      if (ate - de > 0.5) {
+        const c = f();
+        c.de = de;
+        c.ate = ate;
+        cenas.push(c);
+        return c;
+      }
+    };
+  const lM = M.materia.t - ny,
+    lL = M.letra.t - ny,
+    m = passoH();
+  let topo = 0;
+  const au = poe(cenaAurora, -1e9, lM);
+  if (lM < H && lL > 0)
+    for (let j = 0; j < 4; j++) {
+      const a = j ? linhaH(j, m) * V.h : -1e9,
+        b = j < 3 ? linhaH(j + 1, m) * V.h : 1e9;
+      const de = Math.max(lM, a >= V.h ? 1e9 : a),
+        ate = Math.min(lL, b >= V.h ? 1e9 : b);
+      if (poe(() => cenaHora(j), de, ate) && de <= 30 && ate > 30) topo = j < 2 ? 1 : 0;
+      estados[j].style.clipPath = `inset(${j ? (lim(a / V.h) * 100).toFixed(2) : 0}% 0 ${j < 3 ? (100 - lim(b / V.h) * 100).toFixed(2) : 0}% 0)`;
+      estados[j].style.visibility = (j && a >= V.h) || (j < 3 && b <= 0) ? 'hidden' : 'visible';
+    }
+  const lR = M.raio.t - ny,
+    lF = M.fatos.t - ny,
+    qx = calmo ? 1 : suave(0, 0.95, relogioT - camadaT);
+  if (qx < 1) {
+    const y = lR + (1 - qx) * Math.max(V.h, H);
+    poe(() => cenaRaio(camadaAnt), lR, Math.min(lF, (1 - qx) * H));
+    poe(() => cenaRaio(camada), Math.max(lR, (1 - qx) * H), lF);
+  } else poe(() => cenaRaio(camada), lR, lF);
+  const lV = M.visita.t - ny,
+    lE = M.rodape.t - ny;
+  poe(cenaVisita, lV, lE);
+  poe(cenaRodape, lE, 1e9);
+  if (cenas.length && V.W) quadro(cenas, 0.52);
+  // textos do início
+  if (au) {
+    const {p, bom, nn} = au.dom;
+    mostra($('#chamada'), (!nasceu ? 0 : suave(0.72, 1, calmo ? 1 : nn)) * (1 - suave(0.02, 0.09, p)));
+    mostra($('#revela'), suave(0.15, 0.19, p) * (1 - suave(0.4, 0.45, p)));
+    mostra($('.veu'), (!nasceu ? 0 : suave(0.6, 1, calmo ? 1 : nn)) * (1 - suave(0.38, 0.47, p)) * (emPe() ? 1 : suave(0.13, 0.2, p)));
+    const b = $('#bomdia');
+    mostra(b, suave(0.86, 0.9, p) * (bom && bom.y > -V.h ? 1 : 0));
+    if (bom) {
+      b.style.left = bom.x + bom.w * 0.325 + 'px';
+      b.style.top = bom.y + bom.h * 0.225 + 'px';
+    }
+    if (p > 0.7) topo = lM > 30 ? 1 : topo;
+  } else {
+    mostra($('#revela'), 0);
+    mostra($('#bomdia'), 0);
+    mostra($('.veu'), 0);
+  }
+  if (M.letra.t - ny < 30) topo = 0;
+  if (topo !== topoAnt) {
+    topoAnt = topo;
+    Som.clima(topo);
+  }
+  elTopo.style.opacity = !nasceu ? 0 : 1;
+  if (Math.abs(ny - rolAnt) > 6) {
+    elTopo.classList.toggle('foge', ny > rolAnt && ny > V.h * 0.3);
+    rolAnt = ny;
+  }
+  const h = hora();
+  if (h != horaAnt) elHora.textContent = horaAnt = h;
+  // prancha e menu
+  const pr = $('#prancha').getBoundingClientRect();
+  if (pr.top < V.h && pr.bottom > 0) Prancha.passo(dl);
+  if ($('#menu').classList.contains('aberto')) {
+    if (!menuT) menuT = ms;
+    if (ms - menuT < 1700) pintaMenu(ms);
+  }
+  // ritmo: se o aparelho não acompanha, a tela perde densidade; se perder não ajudar (modo de economia), volta
+  if (dt > 0 && dt < 0.5) {
+    fps = mist(fps, 1 / dt, 0.05);
+    if (ms - contaQ > 500) {
+      contaQ = ms;
+      $('#n-fps').textContent = Math.round(fps);
+    }
+    if (cenas.length && nasceu && relogioT - nasceT > 3 && !Ritmo.fim) {
+      Ritmo.s += dt;
+      if (++Ritmo.n >= 70) {
+        const md = Ritmo.s / Ritmo.n;
+        Ritmo.s = Ritmo.n = 0;
+        if (Ritmo.antes && md > Ritmo.antes * 0.9) {
+          escalaQ /= 0.84;
+          Ritmo.fim = true;
+          dimensiona();
+        } else if (md > 0.0235 && escalaQ > 0.6) {
+          Ritmo.antes = md;
+          escalaQ *= 0.84;
+          dimensiona();
+        } else Ritmo.antes = 0;
+      }
+    }
+  }
+}
+
+/* =====================================================================
+   11. COMEÇO
+   ===================================================================== */
+let larg = 0,
+  altu = 0;
+function arruma() {
+  const w = document.documentElement.clientWidth,
+    h = innerHeight;
+  if (w == larg && dedo && Math.abs(h - altu) < 160) return;
+  larg = w;
+  altu = h;
+  V.w = w;
+  V.h = $('.fixa').clientHeight || h;
+  if (gl) dimensiona();
+  if (Letras.G) justifica();
+  mede();
+  if ($('#menu').classList.contains('aberto')) menuT = 0;
+}
+const revelaTexto = () => {
+  $('.topo').style.opacity = 1;
+  mostra($('#chamada'), 1);
+};
+function semGL() {
+  document.documentElement.classList.add('sem-gl');
+  revelaTexto();
+  const e = $('#semgl'),
+    s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  e.append(s);
+  svgLetras(
+    s,
+    bloco(
+      [[...'OBS'], [...'IDI'], [...'ANA']],
+      [
+        [1, 1, 1],
+        [0.42, 1.5, 0.42],
+        [1, 1, 1],
+      ],
+      0,
+      0,
+      e.clientWidth,
+      e.clientHeight,
+      5,
+    ),
+    e.clientWidth,
+    e.clientHeight,
+  );
+  mede();
+  let a = 0;
+  const f = ms => {
+    requestAnimationFrame(f);
+    const dt = a ? Math.min(0.1, (ms - a) / 1000) : 0;
+    a = ms;
+    relogioT += calmo ? 0 : dt;
+    sy = scrollY;
+    elHora.textContent = hora();
+    Prancha.passo(dt);
+    if ($('#menu').classList.contains('aberto')) {
+      menuT ||= ms;
+      pintaMenu(ms);
+    }
+  };
+  requestAnimationFrame(f);
+}
+(async () => {
+  try {
+    await Letras.abre();
+  } catch (e) {
+    console.error(e);
+    document.documentElement.classList.add('sem-gl');
+    revelaTexto();
+    return;
+  }
+  montaMarca();
+  montaMenu();
+  montaRaio();
+  try {
+    await document.fonts.load('640 40px Anybody', 'Aé');
+  } catch {}
+  if (!gl) {
+    arruma();
+    semGL();
+    return;
+  }
+  preparaGL();
+  arruma();
+  sy = scrollY;
+  addEventListener('resize', arruma);
+  new ResizeObserver(() => {
+    if (Letras.G) mede();
+  }).observe(document.body);
+  tela.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    let ja = 1;
+    try {
+      ja = sessionStorage.obsidiana;
+      sessionStorage.obsidiana = 1;
+    } catch {}
+    ja ? semGL() : location.reload();
+  });
+  requestAnimationFrame(passo);
+  try {
+    await Pedra.abre(v => (cargaReal = v));
+  } catch (e) {
+    console.error(e);
+  }
+  cargaReal = 1;
+  if (Pedra.pronta) {
+    $$('.n-cacos').forEach(e => (e.textContent = Pedra.j.cacos.length));
+    $('#n-tri').textContent = Pedra.j.triangulos.toLocaleString('pt-BR');
+    $('#n-pontos').textContent = Pedra.np / 1000 + ' mil';
+  }
+})();
+</script>
+</body>
+</html>
